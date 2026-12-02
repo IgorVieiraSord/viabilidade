@@ -1,15 +1,22 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "jsx": "preserve",
     "strict": true,
-    "noUncheckedIndexedAccess": false,
     "resolveJsonModule": true,
     "esModuleInterop": true,
+    "isolatedModules": true,
     "skipLibCheck": true,
+    "allowJs": false,
+    "noEmit": true,
+    "incremental": true,
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": { "@/*": ["src/*"] },
+    "plugins": [{ "name": "next" }]
   },
-  "include": ["src", "tests"]
+  "include": ["next-env.d.ts", "src", "tests", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
 }

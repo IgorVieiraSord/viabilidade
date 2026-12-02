@@ -215,7 +215,7 @@ export function calcularViabilidade(i: ViabilidadeInput) {
   const jurosMensal = !F.indexador && !F.spread ? 0 : (1 + (idx[F.indexador ?? ""] ?? 0) + (F.spread || 0)) ** (1 / 12) - 1;
   const acumObra = (ate: number) => sum(obra.slice(0, Math.max(0, ate + 1)));
   const saque = meses.map((m) => {
-    if (m < OBRAS || m > OBRAS + K.prazo - 1) return 0;
+    if (F.funding === "Sem financiamento" || m < OBRAS || m > OBRAS + K.prazo - 1) return 0;
     const antes = acumObra(m - 1), agora = acumObra(m), pct = F.pctRecursoProprio;
     if (F.funding === "Plano Empresário") {
       if (F.modalidade === "Com reembolso") {
