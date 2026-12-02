@@ -35,7 +35,7 @@ export default async function Inicio() {
       <p className="nota">Um empreendimento novo começa com os valores do exemplo da sua planilha v3.5.1. Troque pelos dados do projeto.</p>
       {!emps?.length ? <p className="vazio">Nenhum empreendimento ainda.</p> : (
         <div className="scroll"><table className="grade lista">
-          <thead><tr><th>Empreendimento</th><th>Versão</th><th>Lucro</th><th>Margem</th><th>VPL</th><th>TIR a.a.</th><th>Exposição</th></tr></thead>
+          <thead><tr><th>Empreendimento</th><th>Versão</th><th className="num">Lucro</th><th className="num">Margem</th><th className="num">VPL</th><th className="num">TIR a.a.</th><th className="num">Exposição</th></tr></thead>
           <tbody>{emps.map((e) => {
             const vs = (e.versoes ?? []) as { numero: number; status: string; resumo: Resumo | null }[];
             const ap = vs.filter((v) => v.status === "aprovada").sort((a, b) => b.numero - a.numero)[0];

@@ -96,7 +96,7 @@ export const SECOES: Secao[] = [
   { id: "construcao", titulo: "Construção", grupos: [
     { titulo: "Custo", campos: [
       { p: "construcao.tipo", l: "Obra", t: "sel", o: ["Própria", "Terceirizada"] },
-      { p: "construcao.custoM2", l: "Custo de construção", t: "brl", u: "R$/m² constr." },
+      { p: "construcao.custoM2", l: "Custo de construção", t: "brl", u: "R$/m²" },
       { p: "construcao.fatorArea", l: "Área construída ÷ privativa", t: "num", u: "×" },
       { p: "construcao.prazo", l: "Prazo de obra", t: "meses", h: "Curva automática de 18 a 36 meses" },
     ] },

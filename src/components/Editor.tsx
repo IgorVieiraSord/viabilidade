@@ -25,7 +25,11 @@ function calcular(e: ViabilidadeInput): { r: ResultadoViabilidade | null; erro: 
 export function Editor({ empreendimento, versoes }: { empreendimento: { id: string; nome: string }; versoes: Versao[] }) {
   const router = useRouter();
   const rascunho = versoes.find((v) => v.status === "rascunho")!;
-  const [aba, setAba] = useState("resumo");
+  const [aba, setAbaEstado] = useState(() => {
+    const h = typeof window === "undefined" ? "" : window.location.hash.slice(1);
+    return ABAS.some((a) => a.id === h) ? h : "resumo";
+  });
+  const setAba = (a: string) => { setAbaEstado(a); history.replaceState(null, "", "#" + a); };
   const [verId, setVerId] = useState(rascunho.id);
   const [entradas, setEntradas] = useState<ViabilidadeInput>(rascunho.entradas);
   const [salvo, setSalvo] = useState<"salvo" | "salvando" | "pendente" | "erro">("salvo");
@@ -132,7 +136,7 @@ function Resultado({ r, dataBase }: { r: ResultadoViabilidade; dataBase: string 
         </div>
         <div>
           <h2>Receita e indicadores</h2>
-          <table><tbody>
+          <table className="kv"><tbody>
             <tr><td>VGV bruto</td><td>{brl(R.vgvBruto)}</td></tr>
             <tr><td>VGV de venda (líq. permuta física)</td><td>{brl(R.vgvVenda)}</td></tr>
             <tr><td>VGV de venda corrigido</td><td>{brl(R.vgvVendaCorrigido)}</td></tr>
@@ -145,7 +149,7 @@ function Resultado({ r, dataBase }: { r: ResultadoViabilidade; dataBase: string 
             <tr><td>Área privativa / construída</td><td>{n(Math.round(r.produto.areaPrivativa))} / {n(Math.round(r.produto.areaConstruida))} m²</td></tr>
           </tbody></table>
           <h2 style={{ marginTop: 24 }}>Aporte por ano</h2>
-          <table><tbody>{[...anos].map(([y, v]) => <tr key={y}><td>{y}</td><td>{brl(v)}</td></tr>)}</tbody></table>
+          <table className="kv"><tbody>{[...anos].map(([y, v]) => <tr key={y}><td>{y}</td><td>{brl(v)}</td></tr>)}</tbody></table>
         </div>
       </div>
       <h2>Marcos</h2>
@@ -178,7 +182,7 @@ function CampoInput({ c, v, set }: { c: Campo; v: unknown; set: (v: unknown) => 
 
 /** Campo numérico que aceita vírgula e só confirma números válidos. */
 function NumeroInput({ id, valor, onValor }: { id: string; valor: number; onValor: (n: number) => void }) {
-  const fmt = (x: number) => (Math.round(x * 1e6) / 1e6).toString().replace(".", ",");
+  const fmt = (x: number) => (Math.round(x * 1e4) / 1e4).toString().replace(".", ",");
   const [txt, setTxt] = useState(fmt(valor));
   const [foco, setFoco] = useState(false);
   useEffect(() => { if (!foco) setTxt(fmt(valor)); }, [valor, foco]);
@@ -195,11 +199,11 @@ function Produto({ e, ro, set, r }: { e: ViabilidadeInput; ro: boolean; set: (t:
     <div className="secao">
       <div className="scroll">
         <table className="grade">
-          <thead><tr>{cols.map(([, l]) => <th key={l}>{l}</th>)}<th>Unidades</th><th>VGV</th>{!ro && <th />}</tr></thead>
+          <thead><tr>{cols.map(([c, l, tp]) => <th key={l} className={tp === "num" ? "num" : tp === "bool" ? "ctr" : ""}>{l}</th>)}<th className="num">Unidades</th><th className="num">VGV</th>{!ro && <th />}</tr></thead>
           <tbody>{t.map((x, k) => (
             <tr key={k}>
               {cols.map(([c, l, tp]) => (
-                <td key={c}>{tp === "bool"
+                <td key={c} className={tp === "num" ? "num" : tp === "bool" ? "ctr" : ""}>{tp === "bool"
                   ? <input type="checkbox" aria-label={l} disabled={ro} checked={!!x[c]} onChange={(ev) => alt(k, c, ev.target.checked)} />
                   : tp === "txt" ? <input aria-label={l} disabled={ro} value={String(x[c])} onChange={(ev) => alt(k, c, ev.target.value)} />
                   : <NumeroInput id={`t${k}${c}`} valor={Number(x[c])} onValor={(v) => alt(k, c, v)} />}</td>
@@ -235,10 +239,10 @@ function Fluxo({ r, dataBase }: { r: ResultadoViabilidade; dataBase: string }) {
     <div className="secao">
       <p className="nota">Valores em R$ mil. Role para o lado para ver todos os meses.</p>
       <div className="scroll"><table className="fluxo">
-        <thead><tr><th>Linha</th><th>Total</th>{meses.map((m) => <th key={m}>{m}<br /><small>{mesData(dataBase, m)}</small></th>)}</tr></thead>
+        <thead><tr><th>Linha</th><th className="num">Total</th>{meses.map((m) => <th key={m} className="num">{m}<br /><small>{mesData(dataBase, m)}</small></th>)}</tr></thead>
         <tbody>{linhas.map(([l, s, b]) => (
-          <tr key={l} className={b ? "tot" : ""}><td>{l}</td><td>{l === "Acumulado" || l === "Saldo devedor" ? "" : k(s.reduce((a, x) => a + x, 0))}</td>
-            {meses.map((m) => <td key={m} className={s[m] < 0 ? "neg" : ""}>{k(s[m])}</td>)}</tr>
+          <tr key={l} className={b ? "tot" : ""}><td>{l}</td><td className="num">{l === "Acumulado" || l === "Saldo devedor" ? "" : k(s.reduce((a, x) => a + x, 0))}</td>
+            {meses.map((m) => <td key={m} className={"num" + (s[m] < 0 ? " neg" : "")}>{k(s[m])}</td>)}</tr>
         ))}</tbody>
       </table></div>
     </div>
@@ -264,7 +268,7 @@ function Versoes({ versoes, rascunhoId, atual, salvo, onAprovada }: { versoes: V
       </div>
       {msg && <p className="erro">{msg}</p>}
       <div className="scroll"><table className="grade">
-        <thead><tr><th>Versão</th><th>Situação</th><th>Lucro</th><th>Margem</th><th>VPL</th><th>TIR a.a.</th><th>Exposição</th><th>Observação</th></tr></thead>
+        <thead><tr><th>Versão</th><th>Situação</th><th className="num">Lucro</th><th className="num">Margem</th><th className="num">VPL</th><th className="num">TIR a.a.</th><th className="num">Exposição</th><th>Observação</th></tr></thead>
         <tbody>{lista.map((v) => { const s = v.id === rascunhoId ? atual : v.resumo; return (
           <tr key={v.id}><td>v{v.numero}</td><td>{v.status === "rascunho" ? "Rascunho" : `Aprovada ${new Date(v.aprovada_em!).toLocaleDateString("pt-BR")}`}</td>
             <td className="num">{s ? curto(s.lucro) : "—"}</td><td className="num">{s ? pct(s.margem) : "—"}</td><td className="num">{s ? curto(s.vpl) : "—"}</td>
