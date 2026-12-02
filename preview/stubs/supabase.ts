@@ -1,7 +1,8 @@
-// Substitui o Supabase na prévia: grava no navegador (localStorage).
-const K = "viab-preview-versoes";
-export const lerVersoes = () => { try { return JSON.parse(localStorage.getItem(K) || "null"); } catch { return null; } };
-export const gravarVersoes = (v: unknown) => { try { localStorage.setItem(K, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
+// Substitui o Supabase na prévia: grava no navegador (localStorage), separado por exemplo.
+let chave = "viab-preview-v2-plano";
+export const usarChave = (k: string) => { chave = "viab-preview-v2-" + k; };
+export const lerVersoes = () => { try { return JSON.parse(localStorage.getItem(chave) || "null"); } catch { return null; } };
+export const gravarVersoes = (v: unknown) => { try { localStorage.setItem(chave, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
 type V = { id: string; numero: number; status: string; entradas: unknown; resumo: unknown; aprovada_em: string | null; observacao: string | null };
 export const supabaseBrowser = () => ({
   from: () => ({

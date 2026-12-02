@@ -27,7 +27,7 @@ export function CurvaCaixa({ acumulado, mensal, payback, marcos }: { acumulado: 
   const poly = `${X(0)},${Y(0)} ${pts} ${X(n - 1)},${Y(0)}`;
   const xs = Math.max(1, Math.round(n / (w < 520 ? 5 : 10) / 6) * 6);
   const marcosVis = Object.entries(marcos).filter(([k]) => ["Lançamento", "Início de obras", "Entrega"].includes(k));
-  const dir = X(minM) < w * 0.6;
+  const dir = X(minM) < w * 0.55;
   return (
     <div ref={ref} className="fig">
       <svg width={w} height={H} role="img" aria-label="Caixa acumulado do empreendimento">
@@ -42,15 +42,15 @@ export function CurvaCaixa({ acumulado, mensal, payback, marcos }: { acumulado: 
         {Array.from({ length: Math.ceil(n / xs) }, (_, k) => k * xs).map((m) => <text key={m} x={X(m)} y={H - 8} textAnchor="middle">{m}</text>)}
         {marcosVis.map(([k, m]) => m < n && (
           <g key={k}><line x1={X(m)} x2={X(m)} y1={mt} y2={H - mb} stroke="var(--line)" strokeDasharray="2 3" />
-            <text x={X(m) + 4} y={H - mb - 6} className="mini">{k === "Início de obras" ? "Obra" : k}</text></g>
+            {w >= 520 && <text x={X(m) + 4} y={mt + 12} className="mini">{k === "Início de obras" ? "Obra" : k}</text>}</g>
         ))}
-        {f.map((v, m) => <rect key={m} x={X(m) - bw / 2} width={bw} y={Math.min(Y(v), Y(0))} height={Math.abs(Y(v) - Y(0))} fill={v < 0 ? "var(--red)" : "var(--ink)"} opacity={0.2} />)}
-        <polygon points={poly} fill="var(--ink)" opacity={0.85} clipPath="url(#cpos)" />
-        <polygon points={poly} fill="var(--red)" opacity={0.9} clipPath="url(#cneg)" />
+        {f.map((v, m) => <rect key={m} x={X(m) - bw / 2} width={bw} y={Math.min(Y(v), Y(0))} height={Math.abs(Y(v) - Y(0))} fill={v < 0 ? "var(--neg)" : "var(--c1)"} opacity={0.25} />)}
+        <polygon points={poly} fill="var(--c1)" opacity={0.9} clipPath="url(#cpos)" />
+        <polygon points={poly} fill="var(--neg)" opacity={0.85} clipPath="url(#cneg)" />
         <line x1={ml} x2={w - mr} y1={Y(0)} y2={Y(0)} stroke="var(--ink)" strokeWidth={1.5} />
         {a[minM] < 0 && (<g>
-          <circle cx={X(minM)} cy={Y(a[minM])} r={4} fill="var(--bg)" stroke="var(--red)" strokeWidth={2} />
-          <text className="labr" x={X(minM) + (dir ? 10 : -10)} y={Math.min(Y(a[minM]) + 4, H - mb - 18)} textAnchor={dir ? "start" : "end"}>Exposição máxima {curto(a[minM])} · mês {minM}</text>
+          <circle cx={X(minM)} cy={Y(a[minM])} r={4} fill="var(--bg)" stroke="var(--neg)" strokeWidth={2} />
+          <text className="labr" x={X(minM) + (dir ? 10 : -10)} y={Math.max(Y(a[minM]) - 10, mt + 30)} textAnchor={dir ? "start" : "end"}>{w < 520 ? `Exposição ${curto(a[minM])}` : `Exposição máxima ${curto(a[minM])} · mês ${minM}`}</text>
         </g>)}
         {payback !== null && payback < n && (<g>
           <line x1={X(payback)} x2={X(payback)} y1={mt} y2={H - mb} stroke="var(--ink)" strokeDasharray="4 3" />

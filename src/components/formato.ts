@@ -2,7 +2,7 @@ const brl0 = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL"
 const num = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 export const brl = (v: number) => brl0.format(v);
 export const pct = (v: number | null | undefined, casas = 1) =>
-  v === null || v === undefined || !isFinite(v) ? "—" : (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }) + "%";
+  v === null || v === undefined || !isFinite(v) ? "—" : (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }).replace("-", "−") + "%";
 export const n = (v: number) => num.format(v);
 export function curto(v: number) {
   const a = Math.abs(v), s = v < 0 ? "−" : "";

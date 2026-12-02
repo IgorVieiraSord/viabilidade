@@ -26,6 +26,8 @@ export interface Tipologia {
   qtdPermuta: number;
   /** Unidades dadas como comissão de compra do terreno */
   qtdComissao: number;
+  /** Valor de avaliação da unidade pela Caixa (MCMV / Apoio à Produção) */
+  avaliacao: number;
 }
 
 export interface ParcelaData {
@@ -34,15 +36,43 @@ export interface ParcelaData {
   valor: number;
 }
 
+export type Curva =
+  | "Curva de vendas" | "Curva de recebíveis" | "Curva de obra" | "Linear lançamento→entrega" | "Linear assinatura→entrega"
+  | "No lançamento" | "No RI" | "Na entrega" | "Na assinatura (mês 0)" | "Na liberação retenção"
+  | "Tabela Terreno" | "Tabela Comissão compra" | "Tabela Outorga";
+
+export const LINHAS_CUSTO = [
+  "terreno", "permutaFinanceira", "comissaoCompra", "outorga", "projetos", "obra", "retencao", "admObra", "contingencia",
+  "comissaoImob", "premiacao", "mktInstitucional", "mktProduto", "maquete", "stand", "manutStand",
+  "taxaIncorporacao", "adm", "incorporacao", "impostos",
+] as const;
+export type LinhaCusto = (typeof LINHAS_CUSTO)[number];
+
+export interface ConfigLinha {
+  curva: Curva;
+  incide: boolean;
+  /** soma os itens detalhados em vez de usar o % */
+  detalhado?: boolean;
+}
+
+export type Funding = "Plano Empresário" | "Apoio à Produção" | "MCMV / FGTS" | "CRI" | "Investidores" | "Nenhum";
+
+export interface AjusteUnidade {
+  codigo: string;
+  tipo: "Venda Normal" | "SCP";
+  /** recebimento informado por mês do projeto (índice = mês) */
+  valores: number[];
+}
+
 export interface ItemCusto {
+  /** linha da viabilidade que o item detalha */
+  linha: LinhaCusto | "naoPrevistos";
   cod: string;
   nome: string;
   valor: number;
   marco: Marco;
   mesesAposMarco: number;
   parcelas: number;
-  /** linha da planilha (1.5) a que pertence o item, usada para agrupar */
-  row?: number;
 }
 
 export interface ViabilidadeInput {
@@ -53,6 +83,8 @@ export interface ViabilidadeInput {
     comissaoForma: "Dinheiro" | "Unidades";
     iptuMensal: number;
     itbiPct: number;
+    /** ITBI e registro em R$ (se informado, substitui o %) */
+    itbiValor: number | null;
     pagaDinheiro: boolean;
     permutaFisica: boolean;
     permutaFinanceira: boolean;
@@ -61,7 +93,9 @@ export interface ViabilidadeInput {
     comissaoParcelas: number;
     comissaoPrimeiraData: string | null;
     correcaoDinheiro: Correcao;
+    marcoCorrecaoDinheiro: Marco | null;
     correcaoComissao: Correcao;
+    marcoCorrecaoComissao: Marco | null;
   };
   comercial: {
     tipologias: Tipologia[];
@@ -73,6 +107,9 @@ export interface ViabilidadeInput {
     pctPosEntrega: number;
     mesesVendaPosEntrega: number;
     repasseMesesAposHabitese: number;
+    /** % do preço recebido durante a obra / no repasse (base do ajuste por unidade) */
+    pctRecebidoObra: number;
+    pctRecebidoRepasse: number;
     ato: number;
     mensais: number;
     anuais: number;
@@ -85,6 +122,10 @@ export interface ViabilidadeInput {
     stand: number;
     manutStand: number;
     modoVendas: "Curva" | "Velocidade";
+    /** Unidades vendidas por mês do projeto (índice 0 = mês 1), usado no modo Velocidade */
+    gradeVendas: number[];
+    /** Data de venda personalizada por código de unidade (ex.: "1-101" → "2027-03-01") */
+    datasVendaCustom: Record<string, string>;
   };
   incorporacao: {
     taxaIncorporacao: number;
@@ -93,13 +134,18 @@ export interface ViabilidadeInput {
     impostos: number;
     projetos: number;
     tmaAnual: number;
-    funding: string;
+    funding: Funding;
     modalidade: "Com reembolso" | "Sem reembolso";
     pctFinanciado: number;
     indexador: "CDI" | "TR" | "IPCA" | "IGP-M" | "Pré-Fixado" | "" | null;
     spread: number;
     correcaoPosHabitese: number;
     pctRecursoProprio: number;
+    /** MCMV / Apoio: antecipa parte da obra no início */
+    antecipacao: boolean;
+    pctAntecipada: number;
+    /** MCMV / Apoio: % da avaliação financiada pela Caixa */
+    pctAvaliacaoFinanciada: number;
     marcos: {
       projetoPrefeitura: number;
       alvara: number;
@@ -137,10 +183,9 @@ export interface ViabilidadeInput {
     pre: number;
   };
   custos: {
+    linhas: Record<LinhaCusto, ConfigLinha>;
     itens: ItemCusto[];
-    /** linhas da 1.5 em modo "Detalhado" (somam itens) */
-    detalhado: Record<string, boolean>;
-    /** linhas desligadas (Incide? = Não) */
-    incide: Record<string, boolean>;
   };
+  /** Ajuste de fluxo por unidade (SCP / venda personalizada) */
+  ajustes: AjusteUnidade[];
 }

@@ -1,5 +1,6 @@
 {
- "source": "VIABILIDADE - CONTROLE GERENCIAL - V3.5.1.xlsm",
+ "descricao": "Exemplo da planilha v3.5.1 (Plano Empresário sem reembolso)",
+ "modelo": "v3.5.1",
  "inputs": {
   "dataBase": "2024-12-01",
   "terreno": {
@@ -8,6 +9,7 @@
    "comissaoForma": "Dinheiro",
    "iptuMensal": 3300.0,
    "itbiPct": 0.05,
+   "itbiValor": 310000.0,
    "pagaDinheiro": false,
    "permutaFisica": true,
    "permutaFinanceira": false,
@@ -16,7 +18,9 @@
    "comissaoParcelas": 0,
    "comissaoPrimeiraData": 0,
    "correcaoDinheiro": "Sem correção",
-   "correcaoComissao": "Sem correção"
+   "marcoCorrecaoDinheiro": null,
+   "correcaoComissao": "Sem correção",
+   "marcoCorrecaoComissao": null
   },
   "comercial": {
    "tipologias": [
@@ -30,7 +34,8 @@
      "vagasPorUn": 0.5,
      "permuta": true,
      "qtdPermuta": 21.0,
-     "qtdComissao": 0.0
+     "qtdComissao": 0.0,
+     "avaliacao": 0.0
     }
    ],
    "precoRefM2": 11000.0,
@@ -40,6 +45,8 @@
    "pctDuranteObra": 0.65,
    "pctPosEntrega": 0.0,
    "mesesVendaPosEntrega": 0.0,
+   "pctRecebidoObra": 0.35,
+   "pctRecebidoRepasse": 0.65,
    "repasseMesesAposHabitese": 6.0,
    "ato": 0.1,
    "mensais": 0.15,
@@ -52,7 +59,90 @@
    "maquete": 0.004,
    "stand": 0.02,
    "manutStand": 0.008,
-   "modoVendas": "Curva"
+   "modoVendas": "Curva",
+   "gradeVendas": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "datasVendaCustom": {}
   },
   "incorporacao": {
    "taxaIncorporacao": 0.04,
@@ -68,6 +158,9 @@
    "spread": 0.06,
    "correcaoPosHabitese": 0.01,
    "pctRecursoProprio": 0.2,
+   "antecipacao": false,
+   "pctAntecipada": 0.0,
+   "pctAvaliacaoFinanciada": 0.0,
    "marcos": {
     "projetoPrefeitura": 6.0,
     "alvara": 12.0,
@@ -299,93 +392,111 @@
    "pre": 0.11
   },
   "custos": {
-   "itens": [],
-   "detalhado": {
-    "32": false,
-    "76": false,
-    "90": false,
-    "98": false,
-    "110": false,
-    "122": false,
-    "134": false
+   "linhas": {
+    "terreno": {
+     "curva": "Tabela Terreno",
+     "incide": true,
+     "detalhado": false
+    },
+    "permutaFinanceira": {
+     "curva": "Curva de recebíveis",
+     "incide": true,
+     "detalhado": false
+    },
+    "comissaoCompra": {
+     "curva": "Tabela Comissão compra",
+     "incide": true,
+     "detalhado": false
+    },
+    "outorga": {
+     "curva": "Tabela Outorga",
+     "incide": true,
+     "detalhado": false
+    },
+    "projetos": {
+     "curva": "Curva de obra",
+     "incide": true,
+     "detalhado": false
+    },
+    "obra": {
+     "curva": "Curva de obra",
+     "incide": true,
+     "detalhado": false
+    },
+    "retencao": {
+     "curva": "Na liberação retenção",
+     "incide": true,
+     "detalhado": false
+    },
+    "admObra": {
+     "curva": "Curva de obra",
+     "incide": true,
+     "detalhado": false
+    },
+    "contingencia": {
+     "curva": "Curva de obra",
+     "incide": true,
+     "detalhado": false
+    },
+    "comissaoImob": {
+     "curva": "Curva de vendas",
+     "incide": true,
+     "detalhado": false
+    },
+    "premiacao": {
+     "curva": "Curva de vendas",
+     "incide": true,
+     "detalhado": false
+    },
+    "mktInstitucional": {
+     "curva": "Curva de vendas",
+     "incide": true,
+     "detalhado": false
+    },
+    "mktProduto": {
+     "curva": "Curva de vendas",
+     "incide": true,
+     "detalhado": false
+    },
+    "maquete": {
+     "curva": "No lançamento",
+     "incide": true,
+     "detalhado": false
+    },
+    "stand": {
+     "curva": "No lançamento",
+     "incide": true,
+     "detalhado": false
+    },
+    "manutStand": {
+     "curva": "Curva de vendas",
+     "incide": true,
+     "detalhado": false
+    },
+    "taxaIncorporacao": {
+     "curva": "Linear assinatura→entrega",
+     "incide": true,
+     "detalhado": false
+    },
+    "adm": {
+     "curva": "Linear assinatura→entrega",
+     "incide": true,
+     "detalhado": false
+    },
+    "incorporacao": {
+     "curva": "Linear assinatura→entrega",
+     "incide": true,
+     "detalhado": false
+    },
+    "impostos": {
+     "curva": "Curva de recebíveis",
+     "incide": true,
+     "detalhado": false
+    }
    },
-   "incide": {
-    "23": true,
-    "24": true,
-    "25": true,
-    "28": true,
-    "32": true,
-    "33": true,
-    "34": true,
-    "35": true,
-    "36": true,
-    "37": true,
-    "38": true,
-    "39": true,
-    "40": true,
-    "41": true,
-    "42": true,
-    "43": true,
-    "44": true,
-    "45": true,
-    "46": true,
-    "47": true,
-    "48": true,
-    "49": true,
-    "50": true,
-    "51": true,
-    "52": true,
-    "53": true,
-    "54": true,
-    "55": true,
-    "56": true,
-    "57": true,
-    "66": true,
-    "67": true,
-    "68": true,
-    "69": true,
-    "73": true,
-    "74": true,
-    "75": true,
-    "76": true,
-    "77": true,
-    "78": true,
-    "79": true,
-    "80": true,
-    "81": true,
-    "82": true,
-    "83": true,
-    "89": true,
-    "90": true,
-    "91": true,
-    "92": true,
-    "98": true,
-    "99": true,
-    "100": true,
-    "101": true,
-    "110": true,
-    "111": true,
-    "112": true,
-    "113": true,
-    "114": true,
-    "115": true,
-    "116": true,
-    "122": true,
-    "123": true,
-    "124": true,
-    "125": true,
-    "126": true,
-    "127": true,
-    "128": true,
-    "134": true,
-    "135": true,
-    "136": true,
-    "137": true,
-    "138": true,
-    "139": true,
-    "148": true
-   }
-  }
+   "itens": []
+  },
+  "ajustes": []
  },
  "expected": {
   "marcos": {
@@ -5550,6 +5661,7 @@
   },
   "unidades": [
    {
+    "codigo": "1-101",
     "mesVenda": 23,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5559,9 +5671,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 3,
     "repasse": 212242.10526315792,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 6996.9924812030085
    },
    {
+    "codigo": "1-102",
     "mesVenda": 23,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5571,9 +5687,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 3,
     "repasse": 212242.10526315792,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 6996.9924812030085
    },
    {
+    "codigo": "1-103",
     "mesVenda": 23,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5583,9 +5703,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 3,
     "repasse": 212242.10526315792,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 6996.9924812030085
    },
    {
+    "codigo": "1-104",
     "mesVenda": 23,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5595,9 +5719,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 3,
     "repasse": 212242.10526315792,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 6996.9924812030085
    },
    {
+    "codigo": "1-105",
     "mesVenda": 24,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5607,9 +5735,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7167.650834403082
    },
    {
+    "codigo": "1-106",
     "mesVenda": 24,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5619,9 +5751,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7167.650834403082
    },
    {
+    "codigo": "1-107",
     "mesVenda": 24,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5631,9 +5767,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7167.650834403082
    },
    {
+    "codigo": "1-108",
     "mesVenda": 24,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5643,9 +5783,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7167.650834403082
    },
    {
+    "codigo": "1-201",
     "mesVenda": 25,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5655,9 +5799,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7346.842105263158
    },
    {
+    "codigo": "1-202",
     "mesVenda": 25,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5667,9 +5815,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7346.842105263158
    },
    {
+    "codigo": "1-203",
     "mesVenda": 25,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5679,9 +5831,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7346.842105263158
    },
    {
+    "codigo": "1-204",
     "mesVenda": 26,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5691,9 +5847,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7535.222672064779
    },
    {
+    "codigo": "1-205",
     "mesVenda": 26,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5703,9 +5863,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7535.222672064779
    },
    {
+    "codigo": "1-206",
     "mesVenda": 26,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5715,9 +5879,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7535.222672064779
    },
    {
+    "codigo": "1-207",
     "mesVenda": 26,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5727,9 +5895,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7535.222672064779
    },
    {
+    "codigo": "1-208",
     "mesVenda": 27,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5739,9 +5911,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7733.518005540167
    },
    {
+    "codigo": "1-301",
     "mesVenda": 27,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5751,9 +5927,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7733.518005540167
    },
    {
+    "codigo": "1-302",
     "mesVenda": 27,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5763,9 +5943,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7733.518005540167
    },
    {
+    "codigo": "1-303",
     "mesVenda": 27,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5775,9 +5959,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7733.518005540167
    },
    {
+    "codigo": "1-304",
     "mesVenda": 28,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5787,9 +5975,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7942.532005689902
    },
    {
+    "codigo": "1-305",
     "mesVenda": 28,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5799,9 +5991,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7942.532005689902
    },
    {
+    "codigo": "1-306",
     "mesVenda": 28,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5811,9 +6007,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7942.532005689902
    },
    {
+    "codigo": "1-307",
     "mesVenda": 28,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5823,9 +6023,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 7942.532005689902
    },
    {
+    "codigo": "1-308",
     "mesVenda": 29,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5835,9 +6039,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8163.157894736843
    },
    {
+    "codigo": "1-401",
     "mesVenda": 29,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5847,9 +6055,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8163.157894736843
    },
    {
+    "codigo": "1-402",
     "mesVenda": 29,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5859,9 +6071,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8163.157894736843
    },
    {
+    "codigo": "1-403",
     "mesVenda": 29,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5871,9 +6087,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8163.157894736843
    },
    {
+    "codigo": "1-404",
     "mesVenda": 30,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5883,9 +6103,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8396.39097744361
    },
    {
+    "codigo": "1-405",
     "mesVenda": 30,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5895,9 +6119,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8396.39097744361
    },
    {
+    "codigo": "1-406",
     "mesVenda": 30,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5907,9 +6135,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8396.39097744361
    },
    {
+    "codigo": "1-407",
     "mesVenda": 30,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5919,9 +6151,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8396.39097744361
    },
    {
+    "codigo": "1-408",
     "mesVenda": 31,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5931,9 +6167,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8643.343653250775
    },
    {
+    "codigo": "1-501",
     "mesVenda": 31,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5943,9 +6183,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8643.343653250775
    },
    {
+    "codigo": "1-502",
     "mesVenda": 31,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5955,9 +6199,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8643.343653250775
    },
    {
+    "codigo": "1-503",
     "mesVenda": 32,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5967,9 +6215,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8905.263157894738
    },
    {
+    "codigo": "1-504",
     "mesVenda": 32,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5979,9 +6231,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8905.263157894738
    },
    {
+    "codigo": "1-505",
     "mesVenda": 32,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -5991,9 +6247,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8905.263157894738
    },
    {
+    "codigo": "1-506",
     "mesVenda": 32,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6003,9 +6263,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 8905.263157894738
    },
    {
+    "codigo": "1-507",
     "mesVenda": 33,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6015,9 +6279,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9183.552631578948
    },
    {
+    "codigo": "1-508",
     "mesVenda": 33,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6027,9 +6295,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9183.552631578948
    },
    {
+    "codigo": "1-601",
     "mesVenda": 33,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6039,9 +6311,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9183.552631578948
    },
    {
+    "codigo": "1-602",
     "mesVenda": 33,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6051,9 +6327,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9183.552631578948
    },
    {
+    "codigo": "1-603",
     "mesVenda": 34,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6063,9 +6343,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9479.79626485569
    },
    {
+    "codigo": "1-604",
     "mesVenda": 34,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6075,9 +6359,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9479.79626485569
    },
    {
+    "codigo": "1-605",
     "mesVenda": 34,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6087,9 +6375,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9479.79626485569
    },
    {
+    "codigo": "1-606",
     "mesVenda": 34,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6099,9 +6391,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9479.79626485569
    },
    {
+    "codigo": "1-607",
     "mesVenda": 35,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6111,9 +6407,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9795.789473684212
    },
    {
+    "codigo": "1-608",
     "mesVenda": 35,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6123,9 +6423,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9795.789473684212
    },
    {
+    "codigo": "1-701",
     "mesVenda": 35,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6135,9 +6439,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 2,
     "repasse": 223126.3157894737,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 9795.789473684212
    },
    {
+    "codigo": "1-702",
     "mesVenda": 36,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6147,9 +6455,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10133.575317604356
    },
    {
+    "codigo": "1-703",
     "mesVenda": 36,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6159,9 +6471,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10133.575317604356
    },
    {
+    "codigo": "1-704",
     "mesVenda": 36,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6171,9 +6487,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10133.575317604356
    },
    {
+    "codigo": "1-705",
     "mesVenda": 37,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6183,9 +6503,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10495.488721804513
    },
    {
+    "codigo": "1-706",
     "mesVenda": 37,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6195,9 +6519,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10495.488721804513
    },
    {
+    "codigo": "1-707",
     "mesVenda": 38,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6207,9 +6535,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10884.21052631579
    },
    {
+    "codigo": "1-708",
     "mesVenda": 38,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6219,9 +6551,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10884.21052631579
    },
    {
+    "codigo": "1-801",
     "mesVenda": 38,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6231,9 +6567,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 10884.21052631579
    },
    {
+    "codigo": "1-802",
     "mesVenda": 39,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6243,9 +6583,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 11302.834008097167
    },
    {
+    "codigo": "1-803",
     "mesVenda": 39,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6255,9 +6599,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 11302.834008097167
    },
    {
+    "codigo": "1-804",
     "mesVenda": 39,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6267,9 +6615,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 11302.834008097167
    },
    {
+    "codigo": "1-805",
     "mesVenda": 40,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6279,9 +6631,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 11754.947368421053
    },
    {
+    "codigo": "1-806",
     "mesVenda": 40,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6291,9 +6647,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 11754.947368421053
    },
    {
+    "codigo": "1-807",
     "mesVenda": 40,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6303,9 +6663,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 11754.947368421053
    },
    {
+    "codigo": "1-808",
     "mesVenda": 41,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6315,9 +6679,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 12244.736842105265
    },
    {
+    "codigo": "1-901",
     "mesVenda": 41,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6327,9 +6695,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 12244.736842105265
    },
    {
+    "codigo": "1-902",
     "mesVenda": 41,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6339,9 +6711,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 12244.736842105265
    },
    {
+    "codigo": "1-903",
     "mesVenda": 42,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6351,9 +6727,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 12777.116704805494
    },
    {
+    "codigo": "1-904",
     "mesVenda": 42,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6363,9 +6743,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 12777.116704805494
    },
    {
+    "codigo": "1-905",
     "mesVenda": 42,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6375,9 +6759,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 12777.116704805494
    },
    {
+    "codigo": "1-906",
     "mesVenda": 43,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6387,9 +6775,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 13357.894736842107
    },
    {
+    "codigo": "1-907",
     "mesVenda": 43,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6399,9 +6791,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 13357.894736842107
    },
    {
+    "codigo": "1-908",
     "mesVenda": 44,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6411,9 +6807,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 13993.984962406017
    },
    {
+    "codigo": "1-1001",
     "mesVenda": 44,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6423,9 +6823,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 13993.984962406017
    },
    {
+    "codigo": "1-1002",
     "mesVenda": 44,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6435,9 +6839,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 13993.984962406017
    },
    {
+    "codigo": "1-1003",
     "mesVenda": 45,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6447,9 +6855,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 14693.684210526317
    },
    {
+    "codigo": "1-1004",
     "mesVenda": 45,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6459,9 +6871,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 14693.684210526317
    },
    {
+    "codigo": "1-1005",
     "mesVenda": 45,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6471,9 +6887,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 14693.684210526317
    },
    {
+    "codigo": "1-1006",
     "mesVenda": 46,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6483,9 +6903,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 15467.036011080334
    },
    {
+    "codigo": "1-1007",
     "mesVenda": 46,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6495,9 +6919,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 15467.036011080334
    },
    {
+    "codigo": "1-1008",
     "mesVenda": 46,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6507,9 +6935,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 15467.036011080334
    },
    {
+    "codigo": "1-1101",
     "mesVenda": 47,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6519,9 +6951,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 16326.315789473687
    },
    {
+    "codigo": "1-1102",
     "mesVenda": 47,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6531,9 +6967,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 16326.315789473687
    },
    {
+    "codigo": "1-1103",
     "mesVenda": 47,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6543,9 +6983,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 1,
     "repasse": 234010.5263157895,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 16326.315789473687
    },
    {
+    "codigo": "1-1104",
     "mesVenda": 48,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6555,9 +6999,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 17286.68730650155
    },
    {
+    "codigo": "1-1105",
     "mesVenda": 48,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6567,9 +7015,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 17286.68730650155
    },
    {
+    "codigo": "1-1106",
     "mesVenda": 48,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6579,9 +7031,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 17286.68730650155
    },
    {
+    "codigo": "1-1107",
     "mesVenda": 49,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6591,9 +7047,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 18367.105263157897
    },
    {
+    "codigo": "1-1108",
     "mesVenda": 49,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6603,9 +7063,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 18367.105263157897
    },
    {
+    "codigo": "1-1201",
     "mesVenda": 50,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6615,9 +7079,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 19591.578947368424
    },
    {
+    "codigo": "1-1202",
     "mesVenda": 50,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6627,9 +7095,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 19591.578947368424
    },
    {
+    "codigo": "1-1203",
     "mesVenda": 50,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6639,9 +7111,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 19591.578947368424
    },
    {
+    "codigo": "1-1204",
     "mesVenda": 51,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6651,9 +7127,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 20990.977443609027
    },
    {
+    "codigo": "1-1205",
     "mesVenda": 51,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6663,9 +7143,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 20990.977443609027
    },
    {
+    "codigo": "1-1206",
     "mesVenda": 51,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6675,9 +7159,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 20990.977443609027
    },
    {
+    "codigo": "1-1207",
     "mesVenda": 52,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6687,9 +7175,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 22605.668016194333
    },
    {
+    "codigo": "1-1208",
     "mesVenda": 52,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6699,9 +7191,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 22605.668016194333
    },
    {
+    "codigo": "1-1301",
     "mesVenda": 52,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6711,9 +7207,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 22605.668016194333
    },
    {
+    "codigo": "1-1302",
     "mesVenda": 53,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6723,9 +7223,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 24489.47368421053
    },
    {
+    "codigo": "1-1303",
     "mesVenda": 53,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6735,9 +7239,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 24489.47368421053
    },
    {
+    "codigo": "1-1304",
     "mesVenda": 53,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6747,9 +7255,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 24489.47368421053
    },
    {
+    "codigo": "1-1305",
     "mesVenda": 54,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6759,9 +7271,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 26715.789473684214
    },
    {
+    "codigo": "1-1306",
     "mesVenda": 54,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6771,9 +7287,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 26715.789473684214
    },
    {
+    "codigo": "1-1307",
     "mesVenda": 54,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6783,9 +7303,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 26715.789473684214
    },
    {
+    "codigo": "1-1308",
     "mesVenda": 55,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6795,9 +7319,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 29387.368421052633
    },
    {
+    "codigo": "1-1401",
     "mesVenda": 55,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6807,9 +7335,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 29387.368421052633
    },
    {
+    "codigo": "1-1402",
     "mesVenda": 56,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6819,9 +7351,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 32652.631578947374
    },
    {
+    "codigo": "1-1403",
     "mesVenda": 56,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6831,9 +7367,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 32652.631578947374
    },
    {
+    "codigo": "1-1404",
     "mesVenda": 56,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6843,9 +7383,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 32652.631578947374
    },
    {
+    "codigo": "1-1405",
     "mesVenda": 57,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6855,9 +7399,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 36734.210526315794
    },
    {
+    "codigo": "1-1406",
     "mesVenda": 57,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6867,9 +7415,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 36734.210526315794
    },
    {
+    "codigo": "1-1407",
     "mesVenda": 57,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6879,9 +7431,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 36734.210526315794
    },
    {
+    "codigo": "1-1408",
     "mesVenda": 58,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6891,9 +7447,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 41981.95488721805
    },
    {
+    "codigo": "1-1501",
     "mesVenda": 58,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6903,9 +7463,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 41981.95488721805
    },
    {
+    "codigo": "1-1502",
     "mesVenda": 58,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6915,9 +7479,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 41981.95488721805
    },
    {
+    "codigo": "1-1503",
     "mesVenda": 59,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6927,9 +7495,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 48978.94736842106
    },
    {
+    "codigo": "1-1504",
     "mesVenda": 59,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6939,9 +7511,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 48978.94736842106
    },
    {
+    "codigo": "1-1505",
     "mesVenda": 59,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6951,9 +7527,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 48978.94736842106
    },
    {
+    "codigo": "1-1506",
     "mesVenda": 60,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6963,9 +7543,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 58774.73684210527
    },
    {
+    "codigo": "1-1507",
     "mesVenda": 60,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6975,9 +7559,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 58774.73684210527
    },
    {
+    "codigo": "1-1508",
     "mesVenda": 60,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6987,9 +7575,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 58774.73684210527
    },
    {
+    "codigo": "1-1601",
     "mesVenda": 61,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -6999,9 +7591,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 73468.42105263159
    },
    {
+    "codigo": "1-1602",
     "mesVenda": 61,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7011,9 +7607,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 73468.42105263159
    },
    {
+    "codigo": "1-1603",
     "mesVenda": 62,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7023,9 +7623,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 97957.89473684212
    },
    {
+    "codigo": "1-1604",
     "mesVenda": 62,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7035,9 +7639,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 97957.89473684212
    },
    {
+    "codigo": "1-1605",
     "mesVenda": 62,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7047,9 +7655,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 97957.89473684212
    },
    {
+    "codigo": "1-1606",
     "mesVenda": 63,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7059,9 +7671,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 146936.84210526317
    },
    {
+    "codigo": "1-1607",
     "mesVenda": 63,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7071,9 +7687,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 146936.84210526317
    },
    {
+    "codigo": "1-1608",
     "mesVenda": 63,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7083,9 +7703,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 146936.84210526317
    },
    {
+    "codigo": "1-1701",
     "mesVenda": 64,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7095,9 +7719,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 293873.68421052635
    },
    {
+    "codigo": "1-1702",
     "mesVenda": 64,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7107,9 +7735,13 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 293873.68421052635
    },
    {
+    "codigo": "1-1703",
     "mesVenda": 64,
     "mesFim": 65,
     "mesRepasse": 71,
@@ -7119,7 +7751,10 @@
     "anual": 10884.210526315792,
     "nAnuais": 0,
     "repasse": 244894.73684210528,
-    "vgv": 326526.3157894737
+    "vgv": 326526.3157894737,
+    "financiado": 0,
+    "atoAssoc": 32652.631578947374,
+    "mensalAssoc": 293873.68421052635
    }
   ],
   "curvaObra": [
@@ -7221,6 +7856,206 @@
    0,
    0
   ],
+  "ajustes": {
+   "removido": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "lancado": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
   "resultado": {
    "VGV bruto": 49632000,
    "VGV de venda (líq. permuta física)": 42774947.368421055,
@@ -7262,11 +8097,6 @@
    "Número de torres": 1,
    "Pavimentos (por torre)": 19
   },
-  "vgvBruto": 49632000.0,
-  "vgvVenda": 42774947.368421055,
-  "unidadesVenda": 131.0,
-  "custoObra": 29104889.65853307,
-  "jurosMensal": 0.015415171358783564,
-  "tmaMensal": 0.010978851950173452
+  "jurosMensal": 0.015415171358783564
  }
 }
