@@ -9,7 +9,7 @@ const exp = fixture.expected;
 const linha = (prefixo: string) => {
   const k = Object.keys(exp.cashflow).find((x) => x.startsWith(prefixo + ":"));
   if (!k) throw new Error("linha não encontrada " + prefixo);
-  return (exp.cashflow as Record<string, (number | null)[]>)[k].map((x) => x ?? 0);
+  return (exp.cashflow as unknown as Record<string, (number | null)[]>)[k].map((x) => x ?? 0);
 };
 const centavo = (a: number, b: number) => Math.abs(a - b) < 0.01;
 
