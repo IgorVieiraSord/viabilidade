@@ -217,3 +217,43 @@ tfoot td{font-weight:700;border-bottom:0}
 details summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:14px;margin-top:8px}
 .aprovar{display:flex;flex-wrap:wrap;gap:8px}
 .aprovar input{flex:1 1 280px}
+
+/* quadro do motor de financiamento */
+.motor{display:grid;gap:12px;border-left:5px solid var(--pri)}
+.motor-cab{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.motor-cab h3{margin:0}
+.motor dl{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px!important}
+.motor dl div{flex-direction:column;justify-content:flex-start!important;gap:2px!important;border:1px solid var(--line)!important;border-radius:8px;padding:8px 12px!important}
+.erro-tela{border-left:5px solid var(--neg)}
+.motor.assoc{border-left-color:var(--pos)}.motor.nenhum{border-left-color:var(--mut)}
+.motor h3{margin:6px 0 6px;font-size:18px}
+.motor p{margin:0 0 6px;font-size:14px;line-height:1.55}
+.selo-motor{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--pri);background:var(--pri-2);padding:3px 8px;border-radius:99px}
+.motor.assoc .selo-motor{color:var(--pos);background:color-mix(in srgb,var(--pos) 14%,transparent)}
+.motor dl{margin:0;display:grid;gap:0;align-content:start}
+.motor dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.motor dt{color:var(--mut);flex:1 1 auto}.motor dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+@media(max-width:1100px){.motor{grid-template-columns:minmax(0,1fr)}}
+.link-voltar{border:0;background:none;padding:0;min-height:0;font-weight:500;cursor:pointer}
+.lista-proj tr{cursor:pointer}.lista-proj tr:hover td{background:var(--soft)}
+
+/* painel de decisão e resultado detalhado */
+.placar{display:flex;flex-wrap:wrap;gap:8px}
+.placar b{font-size:12px;padding:3px 10px;border-radius:99px}
+.placar .ok,.sem.ok{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
+.placar .atencao,.sem.atencao{background:var(--amber-2);color:var(--amber)}
+.placar .ruim,.sem.ruim{background:color-mix(in srgb,var(--neg) 12%,transparent);color:var(--neg)}
+.grupos-ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 28px}
+.grupo-ind h3{margin:10px 0 4px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.ind{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ind-nome small{display:block;color:var(--mut);font-size:12px}
+.ind b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sem{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.dre td,.dre th{padding:7px 10px 7px 0}
+.dre tr.sub td{font-weight:700;background:var(--soft)}
+.dre tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.dre tr.receita td{font-weight:700}
+.legenda.uma{grid-template-columns:minmax(0,1fr)}
+.legenda-linhas{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:8px 0 0;font-size:13px}
+.legenda-linhas li{display:flex;align-items:center;gap:6px}
+.legenda-linhas i{display:inline-block;width:16px;height:4px;border-radius:2px}
+.anual td,.anual th{padding:8px 14px 8px 0}

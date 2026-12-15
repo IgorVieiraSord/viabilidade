@@ -34,6 +34,18 @@ export function normalizarEntradas(e: ViabilidadeInput): ViabilidadeInput {
   const f = i.incorporacao as Omit<ViabilidadeInput["incorporacao"], "funding"> & { funding: string };
   if (f.funding === "Sem financiamento" || !f.funding) f.funding = "Nenhum";
   f.antecipacao ??= false;
+  f.modalidade ||= "Sem reembolso";
+  f.indexador ||= "CDI";
+  f.spread ??= 0;
+  f.pctFinanciado ??= 0;
+  f.pctRecursoProprio ??= 0;
+  i.comercial.modoVendas ||= "Curva";
+  i.construcao.tipo ||= "Própria";
+  i.comercial.correcaoVgv ||= "Sem correção";
+  i.construcao.correcaoObra ||= "Sem correção";
+  i.terreno.correcaoDinheiro ||= "Sem correção";
+  i.terreno.correcaoComissao ||= "Sem correção";
+  i.terreno.comissaoForma ||= "Dinheiro";
   f.pctAntecipada ??= 0;
   f.pctAvaliacaoFinanciada ??= 0;
   i.ajustes ??= [];

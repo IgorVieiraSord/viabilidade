@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Component, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { calcularViabilidade, type ResultadoViabilidade } from "@/engine/viabilidade";
 import { validar } from "@/engine/modelo";
@@ -36,7 +36,7 @@ function calcular(e: ViabilidadeInput): { r: ResultadoViabilidade | null; erro: 
   try { return { r: calcularViabilidade(e), erro: null }; } catch (x) { return { r: null, erro: (x as Error).message }; }
 }
 
-export function Editor({ empreendimento, versoes }: { empreendimento: { id: string; nome: string }; versoes: Versao[] }) {
+export function Editor({ empreendimento, versoes, voltar }: { empreendimento: { id: string; nome: string }; versoes: Versao[]; voltar?: () => void }) {
   const router = useRouter();
   const rascunho = versoes.find((v) => v.status === "rascunho")!;
   const [aba, setAbaEstado] = useState(() => {
@@ -73,7 +73,7 @@ export function Editor({ empreendimento, versoes }: { empreendimento: { id: stri
     <div className="editor">
       <div className="cab">
         <div>
-          <a href="/" className="voltar">← Empreendimentos</a>
+          {voltar ? <button className="voltar link-voltar" onClick={voltar}>← Empreendimentos</button> : <a href="/" className="voltar">← Empreendimentos</a>}
           <h1>{empreendimento.nome}</h1>
         </div>
         <div className="estado">
@@ -98,7 +98,7 @@ export function Editor({ empreendimento, versoes }: { empreendimento: { id: stri
           ))}
         </nav>
 
-        <main className="conteudo">
+        <main className="conteudo"><ProtecaoErro chave={aba + JSON.stringify(dados).length}>
           <div className="conteudo-cab">
             <h2>{TITULOS[aba]}</h2>
             {secao && <p>{secao.descricao}</p>}
@@ -113,6 +113,7 @@ export function Editor({ empreendimento, versoes }: { empreendimento: { id: stri
           {aba === "custos" && <Custos e={dados} r={r} ro={ro} mudar={mudar} />}
           {aba === "ajustes" && <Ajustes e={dados} r={r} ro={ro} mudar={mudar} />}
           {aba === "versoes" && <Versoes versoes={versoes} rascunhoId={rascunho.id} atual={r ? resumir(r) : null} salvo={salvo === "salvo"} onAprovada={() => router.refresh()} />}
+          {aba === "financiamento" && r && <MotorFinanciamento e={dados} r={r} />}
           {secao && (
             <div className="secao">
               {secao.grupos.map((g) => (
@@ -129,7 +130,7 @@ export function Editor({ empreendimento, versoes }: { empreendimento: { id: stri
               {aba === "indices" && <InccEditor e={dados} ro={ro} mudar={mudar} />}
             </div>
           )}
-        </main>
+        </ProtecaoErro></main>
       </div>
     </div>
   );
@@ -184,4 +185,38 @@ function Versoes({ versoes, rascunhoId, atual, salvo, onAprovada }: { versoes: V
       </table></div></div>
     </div>
   );
+}
+
+/** Mostra qual motor de financiamento está ativo e os números principais dele. */
+function MotorFinanciamento({ e, r }: { e: ViabilidadeInput; r: ResultadoViabilidade }) {
+  const f = e.incorporacao, R = r.resultado, A = r.associativo;
+  const soma = (x: number[]) => x.reduce((a, b) => a + b, 0);
+  const assoc = f.funding === "MCMV / FGTS" || f.funding === "Apoio à Produção";
+  const titulo = assoc ? `Associativo da Caixa · ${f.funding}` : f.funding === "Plano Empresário" ? `Plano Empresário · ${(f.modalidade ?? "Sem reembolso").toLowerCase()}`
+    : f.funding === "Nenhum" ? "Sem financiamento" : f.funding;
+  const itens: [string, string][] = [
+    ["Financiamento captado", curto(R.financiamentoCaptado)],
+    ...(A ? [["Liberado pela Caixa", curto(soma(A.caixaObra))], ["Sacado do PJ", curto(soma(A.pjSaque))]] as [string, string][] : []),
+    ["Juros pagos", curto(R.juros)],
+    ["Exposição com financiamento", curto(R.exposicao)],
+    ["Exposição sem financiamento", curto(R.exposicaoOperacional)],
+    ["Taxa", f.funding === "Nenhum" ? "—" : `${pct((1 + r.financiamento.jurosMensal) ** 12 - 1)} a.a.`],
+  ];
+  return (
+    <section className={"card motor " + (assoc ? "assoc" : f.funding === "Nenhum" ? "nenhum" : "plano")}>
+      <div className="motor-cab"><span className="selo-motor">Motor ativo</span><h3>{titulo}</h3></div>
+      <dl>{itens.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </section>
+  );
+}
+
+/** Se uma tela der erro, mostra um aviso em vez de deixar a página em branco. */
+export class ProtecaoErro extends Component<{ children: React.ReactNode; chave: string }, { erro: string | null }> {
+  state = { erro: null as string | null };
+  static getDerivedStateFromError(e: Error) { return { erro: e.message }; }
+  componentDidUpdate(prev: { chave: string }) { if (prev.chave !== this.props.chave && this.state.erro) this.setState({ erro: null }); }
+  render() {
+    if (this.state.erro) return <div className="card erro-tela"><h3>Esta tela não conseguiu ser exibida</h3><p>Algum campo do projeto está em um formato inesperado. Seus dados não foram perdidos: volte ao campo que acabou de alterar ou abra outra seção.</p><p className="nota">Detalhe técnico: {this.state.erro}</p></div>;
+    return this.props.children;
+  }
 }
