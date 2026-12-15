@@ -5,6 +5,7 @@ import { calcularViabilidade, type ResultadoViabilidade } from "@/engine/viabili
 import { validar } from "@/engine/modelo";
 import { normalizarEntradas } from "@/engine/normalizar";
 import { resumir, type Resumo } from "@/engine/resumo";
+import { paybackDefinitivo } from "@/engine/indicadores";
 import type { ViabilidadeInput } from "@/engine/types";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { SECOES, gravar } from "./campos";
@@ -16,6 +17,9 @@ import { Produto } from "./abas/Produto";
 import { Unidades } from "./abas/Unidades";
 import { Custos } from "./abas/Custos";
 import { Ajustes } from "./abas/Ajustes";
+import { Cenarios } from "./abas/Cenarios";
+import { Socios } from "./abas/Socios";
+import { ResumoSecao } from "./abas/ResumoSecao";
 import { CurvaObraEditor, GradeVendas, InccEditor, ItbiCampo } from "./abas/Extras";
 
 export interface Versao {
@@ -24,7 +28,7 @@ export interface Versao {
 }
 
 const MENU: [string, [string, string][]][] = [
-  ["Análise", [["resumo", "Resultado"], ["fluxo", "Fluxo mensal"], ["unidades", "Unidades"]]],
+  ["Análise", [["resumo", "Resultado"], ["cenarios", "Cenários"], ["socios", "Sócios"], ["fluxo", "Fluxo mensal"], ["unidades", "Unidades"]]],
   ["Premissas", [["produto", "Produto"], ["terreno", "Terreno"], ["comercial", "Comercial"], ["vendas", "Vendas"], ["incorporacao", "Incorporação"],
     ["financiamento", "Financiamento"], ["construcao", "Construção"], ["custos", "Custos"], ["indices", "Índices"]]],
   ["Ajustes e aprovação", [["ajustes", "Ajustes por unidade"], ["versoes", "Versões"]]],
@@ -108,12 +112,15 @@ export function Editor({ empreendimento, versoes, voltar }: { empreendimento: { 
 
           {aba === "resumo" && r && <Resultado r={r} dataBase={dados.dataBase} />}
           {aba === "fluxo" && r && <Fluxo r={r} dataBase={dados.dataBase} />}
+          {aba === "cenarios" && <Cenarios e={dados} ro={ro} mudar={mudar} />}
+          {aba === "socios" && r && <Socios e={dados} r={r} ro={ro} mudar={mudar} />}
           {aba === "unidades" && r && <Unidades r={r} e={dados} ro={ro} mudar={mudar} />}
           {aba === "produto" && <Produto e={dados} ro={ro} set={(t) => mudar("comercial.tipologias", t)} r={r} />}
           {aba === "custos" && <Custos e={dados} r={r} ro={ro} mudar={mudar} />}
           {aba === "ajustes" && <Ajustes e={dados} r={r} ro={ro} mudar={mudar} />}
           {aba === "versoes" && <Versoes versoes={versoes} rascunhoId={rascunho.id} atual={r ? resumir(r) : null} salvo={salvo === "salvo"} onAprovada={() => router.refresh()} />}
           {aba === "financiamento" && r && <MotorFinanciamento e={dados} r={r} />}
+          {secao && r && <ResumoSecao id={aba} r={r} e={dados} />}
           {secao && (
             <div className="secao">
               {secao.grupos.map((g) => (
@@ -150,7 +157,7 @@ function Kpis({ r, aprovado }: { r: ResultadoViabilidade; aprovado: Resumo | nul
       <div className="k"><span>VPL a {pct(tma, 0)} a.a.</span><b className={R.vpl < 0 ? "neg" : ""}>{curto(R.vpl)}</b>{d(R.vpl, aprovado?.vpl)}</div>
       <div className="k"><span>TIR</span><b>{R.tirAnual === null ? "—" : pct(R.tirAnual)}</b><small>ao ano</small></div>
       <div className="k"><span>Exposição máxima</span><b className="neg">{curto(R.exposicao)}</b></div>
-      <div className="k"><span>Payback</span><b>{R.paybackMes === null ? "não paga" : `mês ${R.paybackMes}`}</b></div>
+      <div className="k"><span>Payback</span><b>{(() => { const p = paybackDefinitivo(r.fluxo.acumulado); return p === null ? "não paga" : `mês ${p}`; })()}</b></div>
     </section>
   );
 }

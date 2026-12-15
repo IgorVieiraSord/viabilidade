@@ -3,6 +3,15 @@ import type { ResultadoViabilidade } from "./viabilidade";
 
 const soma = (x: number[]) => x.reduce((a, b) => a + b, 0);
 
+/** Payback definitivo: primeiro mês a partir do qual o caixa acumulado não volta mais a ficar negativo.
+ *  (A planilha usa o primeiro mês com acumulado positivo, mesmo que depois volte a ficar negativo.) */
+export function paybackDefinitivo(acumulado: number[]): number | null {
+  let ultimoNeg = -1;
+  acumulado.forEach((x, m) => { if (x < -0.5) ultimoNeg = m; });
+  if (ultimoNeg === -1) return 0;
+  return ultimoNeg < acumulado.length - 1 ? ultimoNeg + 1 : null;
+}
+
 /** TIR modificada (MIRR do Excel) por período: negativos financiados a `fin`, positivos reinvestidos a `reinv`. */
 export function mirr(fluxos: number[], fin: number, reinv: number): number | null {
   const n = fluxos.length;
@@ -69,7 +78,7 @@ export function indicadores(r: ResultadoViabilidade): { grupos: [string, Indicad
       { id: "expvp", nome: "Exposição máxima a valor presente", valor: -minVp, formato: "brl" },
       { id: "expmed", nome: "Exposição média", valor: media, formato: "brl", dica: "enquanto o caixa está negativo" },
       { id: "expmeses", nome: "Tempo com caixa negativo", valor: negativos.length, formato: "meses" },
-      { id: "payback", nome: "Payback", valor: R.paybackMes, formato: "meses", semaforo: sem(R.paybackMes, (x) => x <= 45, (x) => x <= 60) },
+      { id: "payback", nome: "Payback", valor: paybackDefinitivo(F.acumulado), formato: "meses", dica: "mês em que o caixa volta a ser positivo de vez", semaforo: sem(paybackDefinitivo(F.acumulado), (x) => x <= 45, (x) => x <= 60) },
       { id: "expop", nome: "Exposição sem financiamento", valor: R.exposicaoOperacional, formato: "brl" },
     ]],
     ["Custos sobre o VGV", [

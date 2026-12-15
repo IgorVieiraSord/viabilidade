@@ -17,3 +17,12 @@ describe("indicadores", () => {
       expect(ind.exposicao.meses).toBeGreaterThan(0);
     });
 });
+
+describe("payback definitivo", () => {
+  it("ignora o mês em que o caixa fica positivo e depois volta a ficar negativo", async () => {
+    const { paybackDefinitivo } = await import("../src/engine/indicadores");
+    expect(paybackDefinitivo([-10, -5, 2, -3, -1, 4, 6])).toBe(5);
+    expect(paybackDefinitivo([-10, 2, -1])).toBeNull();
+    expect(paybackDefinitivo([0, 5, 10])).toBe(0);
+  });
+});

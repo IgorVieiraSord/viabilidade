@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ResultadoViabilidade } from "@/engine/viabilidade";
-import { dre, indicadores, type Indicador } from "@/engine/indicadores";
+import { dre, indicadores, paybackDefinitivo, type Indicador } from "@/engine/indicadores";
 import { CurvaCaixa } from "../CurvaCaixa";
 import { brl, curto, mesData, n, pct } from "../formato";
 
@@ -37,7 +37,7 @@ export function Resultado({ r, dataBase }: { r: ResultadoViabilidade; dataBase: 
     <div className="resumo">
       <section className="card">
         <div className="card-cab"><h2>Caixa acumulado</h2><span className="nota">Abaixo de zero é o capital que você precisa aportar.</span></div>
-        <CurvaCaixa acumulado={F.acumulado} mensal={F.liquido} payback={R.paybackMes} marcos={r.marcos} />
+        <CurvaCaixa acumulado={F.acumulado} mensal={F.liquido} payback={paybackDefinitivo(F.acumulado)} marcos={r.marcos} />
       </section>
 
       <section className="card">

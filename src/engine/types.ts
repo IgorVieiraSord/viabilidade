@@ -124,6 +124,8 @@ export interface ViabilidadeInput {
     modoVendas: "Curva" | "Velocidade";
     /** Unidades vendidas por mês do projeto (índice 0 = mês 1), usado no modo Velocidade */
     gradeVendas: number[];
+    /** Cenários: 1 = ritmo da premissa; 1,25 = 25% mais rápido; 0,75 = 25% mais lento */
+    fatorVelocidade?: number;
     /** Data de venda personalizada por código de unidade (ex.: "1-101" → "2027-03-01") */
     datasVendaCustom: Record<string, string>;
   };
@@ -186,6 +188,30 @@ export interface ViabilidadeInput {
     linhas: Record<LinhaCusto, ConfigLinha>;
     itens: ItemCusto[];
   };
+  /** Cenários comparados com a premissa base (otimista, pessimista…) */
+  cenarios?: Cenario[];
+  /** Participantes e rateio do fluxo entre eles */
+  socios?: Socios;
   /** Ajuste de fluxo por unidade (SCP / venda personalizada) */
   ajustes: AjusteUnidade[];
+}
+
+export interface Cenario {
+  nome: string;
+  /** variação do preço de venda (0,05 = +5%) */
+  preco: number;
+  /** variação do custo de obra */
+  custoObra: number;
+  /** ritmo de vendas (1 = igual à premissa) */
+  velocidade: number;
+  /** meses de atraso no lançamento (empurra obra e entrega) */
+  atraso: number;
+}
+
+export const GRUPOS_RATEIO = ["receita", "financiamento", "terreno", "obra", "projetos", "comercial", "incorporacao", "impostos"] as const;
+export type GrupoRateio = (typeof GRUPOS_RATEIO)[number];
+export interface Socios {
+  nomes: string[];
+  /** fração de cada grupo que cabe a cada participante (mesma ordem de `nomes`) */
+  rateio: Record<GrupoRateio, number[]>;
 }

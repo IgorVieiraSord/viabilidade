@@ -92,6 +92,7 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
 
   // ---------- Unidades e fluxo do cliente ----------
   const repassePct = 1 - C.ato - C.mensais - C.anuais;
+  const velocidade = C.fatorVelocidade && C.fatorVelocidade > 0 ? C.fatorVelocidade : 1;
   const a = C.pctAteInicioObra, b = C.pctDuranteObra, c = C.pctPosEntrega;
   const gradeAcum: number[] = [];
   for (let k = 0; k < MESES_GRADE; k++) gradeAcum.push((gradeAcum[k - 1] ?? 0) + (C.gradeVendas[k] || 0));
@@ -123,6 +124,8 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
       else mv = ENTREGA + int(((p - a - b) / Math.max(c, 1e-4)) * C.mesesVendaPosEntrega);
       mv = Math.min(Math.max(mv, LANC), ENTREGA + C.mesesVendaPosEntrega - 1);
     }
+    // cenários: vendas mais rápidas (fator > 1) ou mais lentas (fator < 1), a partir do lançamento
+    if (!custom && velocidade !== 1 && mv > LANC) mv = Math.min(HORIZONTE - 1 - C.repasseMesesAposHabitese, LANC + Math.round((mv - LANC) / velocidade));
     const H = t.areaPrivativa * C.precoRefM2;
     const fim = Math.max(mv, ENTREGA);
     const nAn = C.nAnuais === 0 ? 0 : Math.max(0, Math.min(C.nAnuais, Math.floor((fim - 6 - mv) / 12)));
@@ -157,7 +160,10 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
   const ajusteDelta = meses.map((m) => ajusteLancado[m] - ajusteRemovido[m]);
 
   // ---------- Vendas contratadas ----------
-  const vendas = meses.map((m) =>
+  const vgvUnidades = sum(unidades.map((u) => u.vgv)) || 1;
+  const vendas = velocidade !== 1
+    ? meses.map((m) => (vgvVenda * sum(unidades.filter((u) => u.mesVenda === m).map((u) => u.vgv))) / vgvUnidades)
+    : meses.map((m) =>
     (m >= LANC && m <= OBRAS - 1 ? (vgvVenda * a) / Math.max(1, OBRAS - LANC) : 0) +
     (m >= OBRAS && m <= ENTREGA - 1 ? (vgvVenda * b) / Math.max(1, ENTREGA - OBRAS) : 0) +
     (m >= ENTREGA && m <= ENTREGA + C.mesesVendaPosEntrega - 1 ? (vgvVenda * c) / Math.max(1, C.mesesVendaPosEntrega) : 0));
@@ -320,6 +326,18 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
   const aporteAcum = acumulado.map((_, m) => Math.max(0, -Math.min(...acumulado.slice(0, m + 1))));
   const aporteMes = aporteAcum.map((x, m) => Math.max(0, m === 0 ? x : x - aporteAcum[m - 1]));
 
+  // ---------- Fluxo por grupo (base do rateio entre sócios); a soma dos grupos é o fluxo líquido ----------
+  const grupos = {
+    receita: recebimentos,
+    financiamento: meses.map((m) => saque[m] - amortizacao[m] - juros[m]),
+    terreno: meses.map((m) => -(L.terreno[m] + L.permutaFinanceira[m] + L.comissaoCompra[m] + iptuItbi[m] + L.outorga[m])),
+    obra: meses.map((m) => -(L.obra[m] + L.retencao[m] + L.contingencia[m] + L.admObra[m])),
+    projetos: meses.map((m) => -L.projetos[m]),
+    comercial: meses.map((m) => -(L.comissaoImob[m] + mktPremiacao[m])),
+    incorporacao: meses.map((m) => -(L.adm[m] + L.incorporacao[m] + L.taxaIncorporacao[m] + naoPrevistos[m])),
+    impostos: meses.map((m) => -L.impostos[m]),
+  };
+
   // ---------- Resultado ----------
   const tmaMensal = (1 + F.tmaAnual) ** (1 / 12) - 1;
   const lucro = sum(liquido);
@@ -336,6 +354,7 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
     curvas,
     linhas: { ...L, naoPrevistos, itbi, iptu },
     associativo: assoc ? A : null,
+    grupos,
     ajustes: { removido: ajusteRemovido, lancado: ajusteLancado, delta: ajusteDelta },
     fluxo: {
       meses, vendas, correcaoRecebimentos: meses.map(corVgv), correcaoObra: meses.map(corObra),

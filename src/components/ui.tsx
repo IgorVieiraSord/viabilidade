@@ -25,7 +25,7 @@ export function CampoInput({ c, v, set }: { c: Campo; v: unknown; set: (v: unkno
     ctrl = (
       <span className="in">
         <NumeroInput id={id} valor={typeof v === "number" ? v * f : 0} onValor={(x) => set(x / f)} />
-        <span>{c.u ?? (c.t === "pct" ? "%" : c.t === "brl" ? "R$" : c.t === "meses" ? "meses" : "")}</span>
+        {(() => { const u = c.u ?? (c.t === "pct" ? "%" : c.t === "brl" ? "R$" : c.t === "meses" ? "meses" : ""); return u ? <span>{u}</span> : null; })()}
       </span>
     );
   }

@@ -257,3 +257,42 @@ details summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:14px;m
 .legenda-linhas li{display:flex;align-items:center;gap:6px}
 .legenda-linhas i{display:inline-block;width:16px;height:4px;border-radius:2px}
 .anual td,.anual th{padding:8px 14px 8px 0}
+
+/* cenários e sócios */
+.ponto{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.comparacao td.melhor{color:var(--pos);font-weight:700}
+.comparacao td.pior{color:var(--neg)}
+.comparacao th{white-space:nowrap}
+.grade .in{min-width:110px}
+.rateio .in{min-width:96px}
+.rateio tr.geral td{background:var(--pri-2)}
+.rateio tr.invalida td:first-child{color:var(--neg)}
+.cab-socio{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.cab-socio input{min-width:110px;font-weight:600}
+.cartoes-socios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-bottom:16px}
+.cartoes-socios .card{margin:0}
+.socio{border-top:4px solid var(--c1)}
+.socio h3{margin:0 0 8px;font-size:17px}
+.socio dl{margin:0}
+.socio dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.socio dt{color:var(--mut)}.socio dd{margin:0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* densidade: premissas mais compactas */
+.secao{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 14px}
+.secao>.card,.grp{margin-bottom:14px}
+.card.grp{padding:14px 16px}
+.f{padding:4px 0;gap:10px;grid-template-columns:minmax(0,1fr) minmax(120px,170px)}
+.f label{font-size:13.5px}
+.f small{font-size:11.5px}
+.f input,.f select{padding:5px 8px;font-size:14px}
+.in input{padding:5px 8px}
+.grp legend{font-size:14px;padding-bottom:6px}
+.conteudo-cab{margin-bottom:10px}
+.conteudo-cab h2{font-size:20px}
+.resumo-secao{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.resumo-secao>div{padding:10px 12px}
+.resumo-secao b{font-size:18px}
+.resumo-secao small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.resumo-secao span{display:block}
+.resumo-secao .vendas-mes{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.vendas-mes .tit{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
