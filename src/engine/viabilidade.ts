@@ -6,6 +6,7 @@
 import type { Correcao, Curva, LinhaCusto, Marco, ViabilidadeInput } from "./types";
 import { irr, npv } from "./financas";
 import { normalizarEntradas } from "./normalizar";
+import { ETAPAS_BASE, cronogramaPadrao, resolverCronograma } from "./cronograma";
 
 export const HORIZONTE = 97;
 const MESES_GRADE = 80;
@@ -23,18 +24,14 @@ export function mesDoProjeto(dataBase: string, data: string): number {
   return (yb - ya) * 12 + (mb - ma);
 }
 
-export function calcularMarcos(i: ViabilidadeInput): Record<Marco, number> {
-  const m = i.incorporacao.marcos;
-  const projeto = m.projetoPrefeitura;
-  const alvara = projeto + m.alvara;
-  const ri = alvara + m.ri;
-  const lancamento = ri + m.lancamento;
-  const pj = lancamento + m.assinaturaPJ;
-  const obras = pj + m.inicioObras;
-  return {
-    "Assinatura (data-base)": 0, "Projeto na prefeitura": projeto, Alvará: alvara, RI: ri,
-    Lançamento: lancamento, "Assinatura PJ": pj, "Início de obras": obras, Entrega: obras + i.construcao.prazo,
-  };
+/** Mês de cada etapa do cronograma (pelo nome). As 8 etapas base sempre existem. */
+export function calcularMarcos(i: ViabilidadeInput): Record<Marco, number> & Record<string, number> {
+  const etapas = i.incorporacao.cronograma?.length ? i.incorporacao.cronograma : cronogramaPadrao(i);
+  const porId = resolverCronograma(etapas, i.construcao.prazo);
+  const out: Record<string, number> = {};
+  for (const e of etapas) out[e.nome] = porId[e.id];
+  for (const b of ETAPAS_BASE) if (!(b.nome in out)) out[b.nome] = porId[b.id] ?? 0;
+  return out as Record<Marco, number> & Record<string, number>;
 }
 
 /** Curva de obra: personalizada mês a mês, ou a padrão (13% em 6 meses, 54% em 10, 33% decrescente). */
@@ -243,6 +240,7 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
     const s = zeros();
     for (const it of i.custos.itens) {
       if (it.linha !== linha) continue;
+      if (!(it.marco in marcos)) continue;
       const ini = marcos[it.marco] + (it.mesesAposMarco || 0), n = Math.max(1, it.parcelas || 0);
       for (let m = ini; m < ini + n && m < HORIZONTE; m++) if (m >= 0) s[m] += it.valor / n;
     }

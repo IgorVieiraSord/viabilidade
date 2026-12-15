@@ -23,14 +23,28 @@ export function Socios({ e, r, ro, mudar }: { e: ViabilidadeInput; r: ResultadoV
   return (
     <div className="secao-larga">
       <fieldset className="card grp" disabled={ro}>
-        <legend>Participantes e rateio</legend>
-        <p className="nota">Defina quanto de cada grupo de receita e custo cabe a cada participante. Ex.: o dono do terreno pode entrar só com o terreno e receber parte da receita; um investidor pode bancar a obra. Cada linha precisa somar 100%.</p>
+        <legend>Participantes</legend>
+        <p className="nota">{n === 1 ? "Hoje o projeto inteiro é de um só dono. Renomeie como quiser (ex.: o nome da sua empresa) e adicione os sócios, investidores ou o dono do terreno." : "Quem participa do empreendimento. Os nomes aparecem nos resultados abaixo."}</p>
+        <div className="participantes">
+          {s.nomes.map((nome, k) => (
+            <div key={k} className="participante">
+              <i className="ponto" style={{ background: CORES[k] }} />
+              <label className="sr" htmlFor={`socio${k}`}>Nome do participante {k + 1}</label>
+              <input id={`socio${k}`} value={nome} placeholder={`Participante ${k + 1}`} onChange={(ev) => set({ ...s, nomes: s.nomes.map((x, i) => (i === k ? ev.target.value : x)) })} />
+              {!ro && n > 1 && <button className="mini" aria-label={`Remover ${nome}`} onClick={() => remover(k)}>Remover</button>}
+            </div>
+          ))}
+          {!ro && n < 5 && <button className="sec" onClick={adicionar}>Adicionar participante</button>}
+        </div>
+      </fieldset>
+
+      {n > 1 && <fieldset className="card grp" disabled={ro}>
+        <legend>Como o projeto é dividido</legend>
+        <p className="nota">Para dividir tudo na mesma proporção, preencha só a primeira linha (“Aplicar a todos os grupos”). Se cada um entra com uma coisa diferente — o dono do terreno com o terreno, um investidor com a obra — ajuste grupo por grupo. Cada linha precisa somar 100%.</p>
         <div className="scroll"><table className="grade rateio">
           <thead>
             <tr><th>Grupo</th>{s.nomes.map((nome, k) => (
-              <th key={k} className="num"><span className="cab-socio"><i className="ponto" style={{ background: CORES[k] }} />
-                <input aria-label="Nome do participante" value={nome} onChange={(ev) => set({ ...s, nomes: s.nomes.map((x, i) => (i === k ? ev.target.value : x)) })} />
-                {!ro && n > 1 && <button className="mini" aria-label={`Remover ${nome}`} onClick={() => remover(k)}>×</button>}</span></th>
+              <th key={k} className="num"><span className="cab-socio"><i className="ponto" style={{ background: CORES[k] }} />{nome || `Participante ${k + 1}`}</span></th>
             ))}<th className="num">Soma</th></tr>
             <tr className="geral"><td>Aplicar a todos os grupos</td>{s.nomes.map((_, k) => (
               <td key={k} className="num"><span className="in"><NumeroInput id={`g${k}`} label="Percentual em todos os grupos" valor={(s.rateio.receita?.[k] ?? 0) * 100} onValor={(v) => geral(k, v)} /><span>%</span></span></td>
@@ -45,8 +59,7 @@ export function Socios({ e, r, ro, mudar }: { e: ViabilidadeInput; r: ResultadoV
             );
           })}</tbody>
         </table></div>
-        {!ro && n < 5 && <button className="sec" onClick={adicionar}>Adicionar participante</button>}
-      </fieldset>
+      </fieldset>}
       {invalidos.length > 0 && <ul className="avisos"><li>O rateio de {invalidos.map((g) => NOMES_GRUPOS[g].toLowerCase()).join(", ")} não soma 100%: parte do fluxo fica sem dono e os números abaixo não fecham com o total.</li></ul>}
 
       <div className="cartoes-socios">

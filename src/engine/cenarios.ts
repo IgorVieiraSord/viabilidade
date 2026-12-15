@@ -16,7 +16,10 @@ export function aplicarCenario(base: ViabilidadeInput, c: Cenario): ViabilidadeI
   e.comercial.precoRefM2 *= p;
   e.construcao.custoM2 *= 1 + (c.custoObra || 0);
   e.comercial.fatorVelocidade = (e.comercial.fatorVelocidade || 1) * (c.velocidade || 1);
-  e.incorporacao.marcos.lancamento += Math.max(0, Math.round(c.atraso || 0));
+  const atraso = Math.max(0, Math.round(c.atraso || 0));
+  e.incorporacao.marcos.lancamento += atraso;
+  const lanc = e.incorporacao.cronograma?.find((x) => x.id === "lancamento");
+  if (lanc) lanc.meses += atraso;
   return e;
 }
 
@@ -33,7 +36,7 @@ export const NOMES_GRUPOS: Record<GrupoRateio, string> = {
   projetos: "Projetos", comercial: "Comercial", incorporacao: "Incorporação e ADM", impostos: "Impostos",
 };
 
-export const sociosPadrao = (): Socios => ({ nomes: ["Empreendedor"], rateio: Object.fromEntries(GRUPOS_RATEIO.map((g) => [g, [1]])) as Socios["rateio"] });
+export const sociosPadrao = (): Socios => ({ nomes: ["Minha empresa"], rateio: Object.fromEntries(GRUPOS_RATEIO.map((g) => [g, [1]])) as Socios["rateio"] });
 
 /** Fluxo, lucro, aporte e retorno de cada participante, a partir do rateio por grupo. */
 export function calcularSocios(r: ResultadoViabilidade, s: Socios) {

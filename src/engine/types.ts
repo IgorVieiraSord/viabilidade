@@ -70,7 +70,8 @@ export interface ItemCusto {
   cod: string;
   nome: string;
   valor: number;
-  marco: Marco;
+  /** etapa do cronograma (nome) */
+  marco: Marco | string;
   mesesAposMarco: number;
   parcelas: number;
 }
@@ -157,6 +158,8 @@ export interface ViabilidadeInput {
       inicioObras: number;
     };
     outorga: ParcelaData[];
+    /** Cronograma com predecessoras. Se ausente, usa a corrente fixa de `marcos`. */
+    cronograma?: EtapaCronograma[];
   };
   construcao: {
     tipo: "Própria" | "Terceirizada";
@@ -214,4 +217,13 @@ export interface Socios {
   nomes: string[];
   /** fração de cada grupo que cabe a cada participante (mesma ordem de `nomes`) */
   rateio: Record<GrupoRateio, number[]>;
+}
+
+export interface EtapaCronograma {
+  id: string;
+  nome: string;
+  /** id da etapa da qual esta depende (null só na assinatura) */
+  pred: string | null;
+  /** meses depois da predecessora (pode ser negativo) */
+  meses: number;
 }

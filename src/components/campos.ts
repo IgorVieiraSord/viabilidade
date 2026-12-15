@@ -82,15 +82,7 @@ export const SECOES: Secao[] = [
       { p: "comercial.mesesVendaPosEntrega", l: "Meses para vender após a entrega", t: "meses" },
     ] },
   ] },
-  { id: "incorporacao", titulo: "Incorporação", descricao: "Cronograma de aprovações, custos de incorporação e retorno exigido.", grupos: [
-    { titulo: "Cronograma (meses entre marcos)", campos: [
-      { p: "incorporacao.marcos.projetoPrefeitura", l: "Assinatura → projeto na prefeitura", t: "meses" },
-      { p: "incorporacao.marcos.alvara", l: "→ Alvará", t: "meses" },
-      { p: "incorporacao.marcos.ri", l: "→ Registro de incorporação", t: "meses" },
-      { p: "incorporacao.marcos.lancamento", l: "→ Lançamento", t: "meses" },
-      { p: "incorporacao.marcos.assinaturaPJ", l: "→ Assinatura PJ", t: "meses" },
-      { p: "incorporacao.marcos.inicioObras", l: "→ Início de obras", t: "meses" },
-    ] },
+  { id: "incorporacao", titulo: "Incorporação", descricao: "Cronograma com predecessoras, custos de incorporação e retorno exigido.", grupos: [
     { titulo: "Custos de incorporação", campos: [
       { p: "incorporacao.taxaIncorporacao", l: "Taxa de incorporação", t: "pct", u: "% VGV venda" },
       { p: "incorporacao.adm", l: "ADM / overhead", t: "pct", u: "% VGV bruto" },

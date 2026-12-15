@@ -1,6 +1,7 @@
 import fixture from "../../tests/fixtures/excel-v3.5.1.json";
 import type { ViabilidadeInput } from "./types";
 import { normalizarEntradas } from "./normalizar";
+import { calcularMarcos } from "./viabilidade";
 
 /** Modelo inicial de um empreendimento novo: o exemplo da planilha v3.5.1. */
 export const modeloInicial = (): ViabilidadeInput => {
@@ -34,6 +35,11 @@ export function validar(e: ViabilidadeInput): string[] {
   }
   if (c.modoVendas === "Curva" && c.pctPosEntrega > 0 && !c.mesesVendaPosEntrega) out.push("Informe em quantos meses vende o estoque após a entrega.");
   if (assoc && c.tipologias.some((t) => !t.avaliacao)) out.push("No MCMV / Apoio à Produção, informe a avaliação da Caixa de cada tipologia em Produto.");
+  try {
+    const m = calcularMarcos(i);
+    if (m["Lançamento"] < m.RI) out.push("O lançamento está antes do Registro de Incorporação (RI). Pela Lei 4.591/64, só se pode vender depois do RI.");
+    if (m["Início de obras"] < m["Lançamento"]) out.push("O início de obras está antes do lançamento. Confira o cronograma em Incorporação.");
+  } catch (x) { out.push((x as Error).message); }
   if (assoc && !f.pctAvaliacaoFinanciada) out.push("Informe o % da avaliação financiado pela Caixa em Financiamento.");
   return out;
 }

@@ -59,6 +59,7 @@ export function Custos({ e, r, ro, mudar }: { e: ViabilidadeInput; r: ResultadoV
   const setItens = (novo: ItemCusto[]) => mudar("custos", { ...n.custos, itens: novo });
   const total = (k: LinhaCusto | "naoPrevistos") => (r ? soma(r.linhas[k]) : 0);
   const vgv = r?.resultado.vgvVenda || 1;
+  const etapas = r ? Object.entries(r.marcos).sort((a, b) => a[1] - b[1]).map(([k]) => k) : MARCOS;
   const ultimo = r ? Math.max(0, ...Object.values(r.linhas).flatMap((s) => s.map((v, m) => (Math.abs(v) > 0.5 ? m : 0)))) : 96;
   const totGrupo = GRUPOS.map(([g, c, ls]) => [g, c, soma(ls.map(([k]) => total(k)))] as const);
   const totalGeral = soma(totGrupo.map((x) => x[2])) + total("naoPrevistos");
@@ -91,7 +92,7 @@ export function Custos({ e, r, ro, mudar }: { e: ViabilidadeInput; r: ResultadoV
                 </div>
                 {cfg.detalhado && aberta === k && (
                   <div className="lc-itens">
-                    <ItensLinha linha={k} ro={ro} itens={itens.filter((it) => it.linha === k)} set={(lst) => setItens([...itens.filter((it) => it.linha !== k), ...lst])} />
+                    <ItensLinha etapas={etapas} linha={k} ro={ro} itens={itens.filter((it) => it.linha === k)} set={(lst) => setItens([...itens.filter((it) => it.linha !== k), ...lst])} />
                     {!ro && <button className="link" onClick={() => { setLinha(k, { detalhado: false }); setAberta(null); }}>Voltar a calcular por percentual</button>}
                   </div>
                 )}
@@ -104,13 +105,13 @@ export function Custos({ e, r, ro, mudar }: { e: ViabilidadeInput; r: ResultadoV
       <section className="card grupo-custo">
         <div className="grupo-cab"><i className="c7" /><h3>Gastos não previstos</h3><b>{curto(total("naoPrevistos"))}</b></div>
         <p className="nota">Gastos que não se encaixam nas linhas acima. Entram integralmente no custo.</p>
-        <ItensLinha linha="naoPrevistos" ro={ro} itens={itens.filter((it) => it.linha === "naoPrevistos")} set={(lst) => setItens([...itens.filter((it) => it.linha !== "naoPrevistos"), ...lst])} />
+        <ItensLinha etapas={etapas} linha="naoPrevistos" ro={ro} itens={itens.filter((it) => it.linha === "naoPrevistos")} set={(lst) => setItens([...itens.filter((it) => it.linha !== "naoPrevistos"), ...lst])} />
       </section>
     </div>
   );
 }
 
-function ItensLinha({ linha, itens, set, ro }: { linha: ItemCusto["linha"]; itens: ItemCusto[]; set: (l: ItemCusto[]) => void; ro: boolean }) {
+function ItensLinha({ linha, itens, set, ro, etapas }: { linha: ItemCusto["linha"]; itens: ItemCusto[]; set: (l: ItemCusto[]) => void; ro: boolean; etapas: string[] }) {
   const alt = (k: number, c: Partial<ItemCusto>) => set(itens.map((x, i) => (i === k ? { ...x, ...c } : x)));
   return (
     <fieldset disabled={ro} className="itens">
@@ -121,7 +122,7 @@ function ItensLinha({ linha, itens, set, ro }: { linha: ItemCusto["linha"]; iten
             <tr key={k}>
               <td><input aria-label="Item" value={x.nome} onChange={(ev) => alt(k, { nome: ev.target.value })} /></td>
               <td className="num"><NumeroInput id={`${linha}v${k}`} label="Valor" valor={x.valor} onValor={(v) => alt(k, { valor: v })} /></td>
-              <td><select aria-label="Marco" value={x.marco} onChange={(ev) => alt(k, { marco: ev.target.value as ItemCusto["marco"] })}>{MARCOS.map((m) => <option key={m}>{m}</option>)}</select></td>
+              <td><select aria-label="Marco" value={x.marco} onChange={(ev) => alt(k, { marco: ev.target.value as ItemCusto["marco"] })}>{etapas.map((m) => <option key={m}>{m}</option>)}</select></td>
               <td className="num"><NumeroInput id={`${linha}m${k}`} label="Meses após o marco" valor={x.mesesAposMarco} onValor={(v) => alt(k, { mesesAposMarco: v })} /></td>
               <td className="num"><NumeroInput id={`${linha}p${k}`} label="Parcelas" valor={x.parcelas} onValor={(v) => alt(k, { parcelas: v })} /></td>
               <td>{!ro && <button className="mini" aria-label="Remover item" onClick={() => set(itens.filter((_, i) => i !== k))}>×</button>}</td>

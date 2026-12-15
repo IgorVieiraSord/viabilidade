@@ -20,6 +20,7 @@ import { Ajustes } from "./abas/Ajustes";
 import { Cenarios } from "./abas/Cenarios";
 import { Socios } from "./abas/Socios";
 import { ResumoSecao } from "./abas/ResumoSecao";
+import { Cronograma } from "./abas/Cronograma";
 import { CurvaObraEditor, GradeVendas, InccEditor, ItbiCampo } from "./abas/Extras";
 
 export interface Versao {
@@ -121,6 +122,7 @@ export function Editor({ empreendimento, versoes, voltar }: { empreendimento: { 
           {aba === "versoes" && <Versoes versoes={versoes} rascunhoId={rascunho.id} atual={r ? resumir(r) : null} salvo={salvo === "salvo"} onAprovada={() => router.refresh()} />}
           {aba === "financiamento" && r && <MotorFinanciamento e={dados} r={r} />}
           {secao && r && <ResumoSecao id={aba} r={r} e={dados} />}
+          {aba === "incorporacao" && <Cronograma e={dados} ro={ro} mudar={mudar} />}
           {secao && (
             <div className="secao">
               {secao.grupos.map((g) => (
