@@ -73,7 +73,7 @@ export function Socios({ e, r, ro, mudar }: { e: ViabilidadeInput; r: ResultadoV
 
       <section className="card">
         <div className="card-cab"><h2>Caixa acumulado de cada participante</h2></div>
-        <Linhas series={res.map((x, k) => ({ nome: x.nome, valores: x.acumulado, cor: CORES[k] }))} />
+        <Linhas dataBase={e.dataBase} series={res.map((x, k) => ({ nome: x.nome, valores: x.acumulado, cor: CORES[k] }))} />
       </section>
     </div>
   );

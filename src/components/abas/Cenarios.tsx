@@ -70,7 +70,7 @@ export function Cenarios({ e, ro, mudar }: { e: ViabilidadeInput; ro: boolean; m
 
       <section className="card">
         <div className="card-cab"><h2>Caixa acumulado por cenário</h2><span className="nota">Quanto mais fundo a curva, maior o aporte.</span></div>
-        <Linhas series={res.filter((x) => x.r).map((x, k) => ({ nome: x.cenario.nome, valores: x.r!.fluxo.acumulado, cor: CORES[k] }))} />
+        <Linhas dataBase={e.dataBase} series={res.filter((x) => x.r).map((x, k) => ({ nome: x.cenario.nome, valores: x.r!.fluxo.acumulado, cor: CORES[k] }))} />
       </section>
     </div>
   );

@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { curto } from "./formato";
+import { brl, curto, mesData } from "./formato";
+import { Dica, useMesSobCursor } from "./Dica";
 
 /** Caixa acumulado (curva J) com barras do fluxo mensal, exposição máxima e payback. */
-export function CurvaCaixa({ acumulado, mensal, payback, marcos }: { acumulado: number[]; mensal: number[]; payback: number | null; marcos: Record<string, number> }) {
+export function CurvaCaixa({ acumulado, mensal, payback, marcos, dataBase }: { acumulado: number[]; mensal: number[]; payback: number | null; marcos: Record<string, number>; dataBase?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(800);
   useEffect(() => {
@@ -19,6 +20,7 @@ export function CurvaCaixa({ acumulado, mensal, payback, marcos }: { acumulado: 
   const y0 = mx + pad, y1 = mn - pad;
   const Y = (v: number) => mt + ((y0 - v) / (y0 - y1)) * (H - mt - mb);
   const X = (m: number) => ml + (m / Math.max(1, n - 1)) * (w - ml - mr);
+  const { m: sel, props } = useMesSobCursor((x) => { const k = Math.round(((x - ml) / (w - ml - mr)) * (n - 1)); return k < 0 || k > n - 1 ? null : k; });
   const bw = Math.max(1, ((w - ml - mr) / n) * 0.6);
   const passo = (() => { const raw = (y0 - y1) / 5, p = 10 ** Math.floor(Math.log10(raw)), q = raw / p; return (q < 1.5 ? 1 : q < 3 ? 2 : q < 7 ? 5 : 10) * p; })();
   const ticks: number[] = []; for (let t = Math.ceil(y1 / passo) * passo; t <= y0; t += passo) ticks.push(t);
@@ -30,7 +32,7 @@ export function CurvaCaixa({ acumulado, mensal, payback, marcos }: { acumulado: 
   const dir = X(minM) < w * 0.55;
   return (
     <div ref={ref} className="fig">
-      <svg width={w} height={H} role="img" aria-label="Caixa acumulado do empreendimento">
+      <svg width={w} height={H} role="img" aria-label="Caixa acumulado do empreendimento" {...props}>
         <defs>
           <clipPath id="cpos"><rect x="0" y="0" width={w} height={Y(0)} /></clipPath>
           <clipPath id="cneg"><rect x="0" y={Y(0)} width={w} height={H} /></clipPath>
@@ -56,7 +58,11 @@ export function CurvaCaixa({ acumulado, mensal, payback, marcos }: { acumulado: 
           <line x1={X(payback)} x2={X(payback)} y1={mt} y2={H - mb} stroke="var(--ink)" strokeDasharray="4 3" />
           <text className="lab" x={X(payback) + (X(payback) < w * 0.75 ? 6 : -6)} y={mt - 8} textAnchor={X(payback) < w * 0.75 ? "start" : "end"}>Payback · mês {payback}</text>
         </g>)}
+        {sel !== null && <g pointerEvents="none"><line x1={X(sel)} x2={X(sel)} y1={mt} y2={H - mb} stroke="var(--ink)" strokeWidth={1} opacity={0.5} />
+          <circle cx={X(sel)} cy={Y(a[sel])} r={4.5} fill={a[sel] < 0 ? "var(--neg)" : "var(--c1)"} stroke="var(--card)" strokeWidth={2} /></g>}
       </svg>
+      {sel !== null && <Dica x={X(sel)} y={Math.min(Y(a[sel]), H - 110)} largura={w} titulo={`Mês ${sel}${dataBase ? ` · ${mesData(dataBase, sel)}` : ""}`}
+        linhas={[["Fluxo do mês", brl(f[sel])], ["Acumulado", brl(a[sel])]]} />}
     </div>
   );
 }

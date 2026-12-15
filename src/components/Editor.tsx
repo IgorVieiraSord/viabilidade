@@ -132,11 +132,13 @@ export function Editor({ empreendimento, versoes, voltar }: { empreendimento: { 
                 itens={dados.terreno.parcelasDinheiro} set={(v) => mudar("terreno.parcelasDinheiro", v)} nota="Corrigidas pelo INCC conforme a opção acima." />}
               {aba === "incorporacao" && <TabelaParcelas titulo="Outorga onerosa" ro={ro} itens={dados.incorporacao.outorga}
                 set={(v) => mudar("incorporacao.outorga", v)} nota="Potencial construtivo adicional pago à prefeitura." />}
-              {aba === "vendas" && dados.comercial.modoVendas === "Velocidade" && <GradeVendas e={dados} r={r} ro={ro} mudar={mudar} />}
-              {aba === "construcao" && <CurvaObraEditor e={dados} r={r} ro={ro} mudar={mudar} />}
               {aba === "indices" && <InccEditor e={dados} ro={ro} mudar={mudar} />}
             </div>
           )}
+          {secao && <div className="secao-larga">
+            {aba === "vendas" && dados.comercial.modoVendas === "Velocidade" && <GradeVendas e={dados} r={r} ro={ro} mudar={mudar} />}
+            {aba === "construcao" && <CurvaObraEditor e={dados} r={r} ro={ro} mudar={mudar} />}
+          </div>}
         </ProtecaoErro></main>
       </div>
     </div>

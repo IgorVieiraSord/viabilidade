@@ -4,6 +4,7 @@ import type { ResultadoViabilidade } from "@/engine/viabilidade";
 import type { ViabilidadeInput } from "@/engine/types";
 import { dre } from "@/engine/indicadores";
 import { brl, curto, mesData, n, pct } from "../formato";
+import { Dica, useMesSobCursor } from "../Dica";
 
 const soma = (x: number[]) => x.reduce((a, b) => a + b, 0);
 type Item = [string, string, string?];
@@ -63,16 +64,21 @@ function VendasMes({ r, dataBase }: { r: ResultadoViabilidade; dataBase: string 
   const X = (k: number) => ml + k * bw, Y = (v: number) => mt + (1 - v / max) * (H - mt - mb);
   const marcos = [["Obra", r.marcos["Início de obras"]], ["Entrega", r.marcos.Entrega]] as const;
   const passo = Math.max(1, Math.round(por.length / (w < 520 ? 4 : 8)));
+  const acum = por.map(((s) => (v: number) => (s += v))(0));
+  const total = meses.length || 1;
+  const { m: sel, props } = useMesSobCursor((x) => { const k = Math.floor((x - ml) / bw); return k < 0 || k > por.length - 1 ? null : k; });
   return (
     <div ref={ref} className="fig vendas-mes">
       <span className="tit">Unidades vendidas por mês</span>
-      <svg width={w} height={H} role="img" aria-label="Unidades vendidas por mês">
+      <svg width={w} height={H} role="img" aria-label="Unidades vendidas por mês" {...props}>
         {[0, max].map((t) => <text key={t} x={ml - 6} y={Y(t) + 4} textAnchor="end">{t}</text>)}
         <line x1={ml} x2={w} y1={Y(0)} y2={Y(0)} stroke="var(--line)" />
-        {por.map((v, k) => v > 0 && <rect key={k} x={X(k) + bw * 0.15} width={Math.max(1, bw * 0.7)} y={Y(v)} height={Y(0) - Y(v)} fill="var(--c4)" rx={1.5}><title>{`${mesData(dataBase, ini + k)}: ${v} unidades`}</title></rect>)}
+        {por.map((v, k) => v > 0 && <rect key={k} x={X(k) + bw * 0.15} width={Math.max(1, bw * 0.7)} y={Y(v)} height={Y(0) - Y(v)} fill="var(--c4)" rx={1.5} opacity={sel === null || sel === k ? 1 : 0.45} />)}
+        {sel !== null && <rect x={X(sel)} width={bw} y={mt - 4} height={Y(0) - mt + 4} fill="var(--ink)" opacity={0.06} pointerEvents="none" />}
         {marcos.map(([nome, m]) => m >= ini && m <= fim && <g key={nome}><line x1={X(m - ini)} x2={X(m - ini)} y1={mt - 4} y2={Y(0)} stroke="var(--mut)" strokeDasharray="3 3" /><text x={X(m - ini) + 4} y={mt + 6} className="mini">{nome}</text></g>)}
         {por.map((_, k) => k % passo === 0 && <text key={"x" + k} x={X(k) + bw / 2} y={H - 6} textAnchor="middle">{mesData(dataBase, ini + k)}</text>)}
       </svg>
+      {sel !== null && <Dica x={X(sel) + bw / 2} y={mt + 4} largura={w} titulo={mesData(dataBase, ini + sel)} linhas={[["Vendidas no mês", `${por[sel]} ${por[sel] === 1 ? "unidade" : "unidades"}`], ["Acumulado", `${acum[sel]} (${pct(acum[sel] / total, 0)})`], ["Mês do projeto", String(ini + sel)]]} />}
     </div>
   );
 }

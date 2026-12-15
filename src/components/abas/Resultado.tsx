@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ResultadoViabilidade } from "@/engine/viabilidade";
 import { dre, indicadores, paybackDefinitivo, type Indicador } from "@/engine/indicadores";
 import { CurvaCaixa } from "../CurvaCaixa";
+import { Dica, useMesSobCursor } from "../Dica";
 import { brl, curto, mesData, n, pct } from "../formato";
 
 const soma = (x: number[]) => x.reduce((a, b) => a + b, 0);
@@ -37,7 +38,7 @@ export function Resultado({ r, dataBase }: { r: ResultadoViabilidade; dataBase: 
     <div className="resumo">
       <section className="card">
         <div className="card-cab"><h2>Caixa acumulado</h2><span className="nota">Abaixo de zero é o capital que você precisa aportar.</span></div>
-        <CurvaCaixa acumulado={F.acumulado} mensal={F.liquido} payback={paybackDefinitivo(F.acumulado)} marcos={r.marcos} />
+        <CurvaCaixa acumulado={F.acumulado} mensal={F.liquido} payback={paybackDefinitivo(F.acumulado)} marcos={r.marcos} dataBase={dataBase} />
       </section>
 
       <section className="card">
@@ -77,7 +78,7 @@ export function Resultado({ r, dataBase }: { r: ResultadoViabilidade; dataBase: 
 
       <section className="card">
         <div className="card-cab"><h2>Vendas, obra e recebimento</h2><span className="nota">Percentual acumulado de cada um ao longo do projeto.</span></div>
-        <CurvasAcumuladas r={r} />
+        <CurvasAcumuladas r={r} dataBase={dataBase} />
       </section>
 
       <section className="card">
@@ -110,7 +111,7 @@ function Composicao({ D, lucro }: { D: ReturnType<typeof dre>; lucro: number }) 
   </>);
 }
 
-function CurvasAcumuladas({ r }: { r: ResultadoViabilidade }) {
+function CurvasAcumuladas({ r, dataBase }: { r: ResultadoViabilidade; dataBase: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(800);
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect(); }, []);
@@ -127,13 +128,16 @@ function CurvasAcumuladas({ r }: { r: ResultadoViabilidade }) {
   const N = fim + 1, H = 260, ml = 44, mr = 12, mt = 12, mb = 26;
   const X = (m: number) => ml + (m / Math.max(1, N - 1)) * (w - ml - mr), Y = (v: number) => mt + (1 - v) * (H - mt - mb);
   const passo = Math.max(1, Math.round(N / (w < 520 ? 5 : 10) / 6) * 6);
+  const { m: sel, props } = useMesSobCursor((x) => { const k = Math.round(((x - ml) / (w - ml - mr)) * (N - 1)); return k < 0 || k > N - 1 ? null : k; });
   return (
     <div ref={ref} className="fig">
-      <svg width={w} height={H} role="img" aria-label="Curvas acumuladas de vendas, obra, recebimento e custos">
+      <svg width={w} height={H} role="img" aria-label="Curvas acumuladas de vendas, obra, recebimento e custos" {...props}>
         {[0, 0.25, 0.5, 0.75, 1].map((t) => <g key={t}><line x1={ml} x2={w - mr} y1={Y(t)} y2={Y(t)} stroke="var(--line)" /><text x={ml - 6} y={Y(t) + 4} textAnchor="end">{t * 100}%</text></g>)}
         {Array.from({ length: Math.ceil(N / passo) }, (_, k) => k * passo).map((m) => <text key={m} x={X(m)} y={H - 8} textAnchor="middle">{m}</text>)}
         {series.map(([k, s, c]) => <polyline key={k} fill="none" stroke={c} strokeWidth={2.5} points={s.slice(0, N).map((v, m) => `${X(m)},${Y(v)}`).join(" ")} />)}
+        {sel !== null && <g pointerEvents="none"><line x1={X(sel)} x2={X(sel)} y1={mt} y2={H - mb} stroke="var(--ink)" opacity={0.5} />{series.map(([k, s, c]) => <circle key={k} cx={X(sel)} cy={Y(s[sel])} r={4} fill={c} stroke="var(--card)" strokeWidth={2} />)}</g>}
       </svg>
+      {sel !== null && <Dica x={X(sel)} y={mt + 10} largura={w} titulo={`Mês ${sel} · ${mesData(dataBase, sel)}`} linhas={series.map(([k, s, c]) => [k, pct(s[sel], 0), c] as [string, string, string])} />}
       <ul className="legenda-linhas">{series.map(([k, , c]) => <li key={k}><i style={{ background: c }} />{k}</li>)}</ul>
     </div>
   );

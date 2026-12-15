@@ -296,3 +296,45 @@ details summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:14px;m
 .resumo-secao span{display:block}
 .resumo-secao .vendas-mes{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
 .vendas-mes .tit{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+
+/* premissas em colunas: cada cartão encaixa logo abaixo do anterior, sem buracos */
+.secao{display:block;columns:3 420px;column-gap:14px}
+.secao>.card,.secao>.grp{break-inside:avoid;display:block;width:100%;margin:0 0 14px}
+
+/* dica ao passar o mouse nos gráficos */
+.fig svg{cursor:crosshair}
+.dica{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.45;min-width:170px;box-shadow:0 6px 20px rgb(0 0 0/.18);transform:translate(12px,0)}
+.dica.esq{transform:translate(calc(-100% - 12px),0)}
+.dica b{display:block;font-size:13px;margin-bottom:3px}
+.dica span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dica span i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.dica em{font-style:normal;font-weight:700;margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums}
+
+/* aba custos (v2) */
+.barra-grupo{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) auto 64px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.barra-grupo i{display:block;height:14px;border-radius:4px}
+.barra-grupo b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.barra-grupo em{font-style:normal;color:var(--mut);text-align:right;font-size:13px}
+.grupo-custo{margin-bottom:14px}
+.grupo-cab{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.grupo-cab i{width:12px;height:12px;border-radius:3px}
+.grupo-cab h3{margin:0;font-size:15px;flex:1}
+.grupo-cab b{font-variant-numeric:tabular-nums}
+.card.grupo-custo:not(.sem-pad) .grupo-cab{margin:-18px -20px 10px}
+.linha-custo{display:grid;grid-template-columns:minmax(200px,1.6fr) minmax(120px,.8fr) 130px minmax(170px,1fr) auto;gap:6px 16px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line)}
+.linha-custo:last-child{border-bottom:0}
+.linha-custo.desligada .lc-nome b,.linha-custo.desligada .lc-valor b{color:var(--mut);text-decoration:line-through}
+.lc-nome b{display:block;font-size:14px}
+.lc-nome small,.lc-valor small{display:block;color:var(--mut);font-size:12px}
+.lc-valor{text-align:right}.lc-valor b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.quando{display:grid;gap:1px}
+.quando svg rect{fill:var(--c2)}
+.quando small{font-size:11px;color:var(--mut);white-space:nowrap}
+.vazio-q{font-size:12px;color:var(--mut)}
+.lc-quando{display:grid;gap:2px;font-size:11px;color:var(--mut)}
+.lc-quando select{font-size:13px;padding:5px 7px;color:var(--ink)}
+.lc-acoes{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.interruptor{display:flex;align-items:center;gap:6px;font-size:13px}
+.lc-itens{grid-column:1/-1;background:var(--soft);border-radius:8px;padding:10px 12px}
+.itens{border:0;padding:0;margin:0}
+@media(max-width:1100px){.linha-custo{grid-template-columns:minmax(0,1fr) auto}.quando,.lc-quando{grid-column:1/-1}.lc-acoes{grid-column:1/-1;justify-content:flex-start}}
