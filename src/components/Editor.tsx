@@ -117,7 +117,7 @@ export function Editor({ empreendimento, versoes, voltar }: { empreendimento: { 
           {aba === "socios" && r && <Socios e={dados} r={r} ro={ro} mudar={mudar} />}
           {aba === "unidades" && r && <Unidades r={r} e={dados} ro={ro} mudar={mudar} />}
           {aba === "produto" && <Produto e={dados} ro={ro} set={(t) => mudar("comercial.tipologias", t)} r={r} />}
-          {aba === "custos" && <Custos e={dados} r={r} ro={ro} mudar={mudar} />}
+          {aba === "custos" && <Custos e={dados} r={r} ro={ro} mudar={mudar} irAba={setAba} />}
           {aba === "ajustes" && <Ajustes e={dados} r={r} ro={ro} mudar={mudar} />}
           {aba === "versoes" && <Versoes versoes={versoes} rascunhoId={rascunho.id} atual={r ? resumir(r) : null} salvo={salvo === "salvo"} onAprovada={() => router.refresh()} />}
           {aba === "financiamento" && r && <MotorFinanciamento e={dados} r={r} />}

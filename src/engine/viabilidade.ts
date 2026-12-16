@@ -3,7 +3,7 @@
 // "VIABILIDADE" (v2.1 e v3.5.1), incluindo o motor associativo (MCMV / FGTS e Apoio à Produção).
 // Horizonte: meses 0..96.
 
-import type { Correcao, Curva, LinhaCusto, Marco, ViabilidadeInput } from "./types";
+import type { BaseCalculo, Correcao, Curva, ItemCusto, LinhaCusto, Marco, ViabilidadeInput } from "./types";
 import { irr, npv } from "./financas";
 import { normalizarEntradas } from "./normalizar";
 import { ETAPAS_BASE, cronogramaPadrao, resolverCronograma } from "./cronograma";
@@ -236,13 +236,24 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
   };
 
   // ---------- Linhas de custo ----------
+  const baseItem: Record<BaseCalculo, number> = { vgvVenda, vgvBruto, custoObra, recebimentos: totalReceb, valorTerreno: T.valorReferencia };
+  /** Total de um item de custo, conforme a forma de cálculo. */
+  const valorItem = (it: ItemCusto) =>
+    it.forma === "qtd" ? (it.qtd || 0) * (it.unitario || 0) : it.forma === "pct" ? (it.pct || 0) * baseItem[it.base ?? "vgvVenda"] : it.valor || 0;
+  const corItem = { nenhuma: () => 1, dataBase: fator(0), obras: fator(OBRAS), custoObra: corObra } as Record<string, (m: number) => number>;
   const itens = (linha: LinhaCusto | "naoPrevistos") => {
     const s = zeros();
     for (const it of i.custos.itens) {
-      if (it.linha !== linha) continue;
+      if (it.linha !== linha || it.incide === false) continue;
+      const v = valorItem(it), cor = corItem[it.correcao ?? "nenhuma"] ?? corItem.nenhuma;
+      if (it.curva) {
+        const cv = curvas[it.curva]; if (!cv) continue;
+        meses.forEach((m) => (s[m] += v * cv[m] * cor(m)));
+        continue;
+      }
       if (!(it.marco in marcos)) continue;
       const ini = marcos[it.marco] + (it.mesesAposMarco || 0), n = Math.max(1, it.parcelas || 0);
-      for (let m = ini; m < ini + n && m < HORIZONTE; m++) if (m >= 0) s[m] += it.valor / n;
+      for (let m = ini; m < ini + n && m < HORIZONTE; m++) if (m >= 0) s[m] += (v / n) * cor(m);
     }
     return s;
   };
@@ -269,12 +280,14 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
     incorporacao: [vgvBruto * F.incorporacao, () => 1],
     impostos: [totalReceb * F.impostos, () => 1],
   };
+  /** parte de cada linha calculada pelo percentual (sem os itens) */
+  const estimativas = {} as Record<LinhaCusto, Serie>;
   const L = Object.fromEntries(Object.entries(bases).map(([k, [base, cor]]) => {
     const cfg = i.custos.linhas[k as LinhaCusto];
-    if (cfg.detalhado) return [k, itens(k as LinhaCusto)];
-    if (!cfg.incide) return [k, zeros()];
+    const det = itens(k as LinhaCusto);
     const curva = curvas[cfg.curva];
-    return [k, meses.map((m) => base * curva[m] * cor(m))];
+    estimativas[k as LinhaCusto] = cfg.detalhado || !cfg.incide ? zeros() : meses.map((m) => base * curva[m] * cor(m));
+    return [k, meses.map((m) => estimativas[k as LinhaCusto][m] + det[m])];
   })) as Record<LinhaCusto, Serie>;
   const naoPrevistos = itens("naoPrevistos");
   const itbi = meses.map((m) => (m === 0 ? T.itbiValor ?? T.valorReferencia * T.itbiPct : 0));
@@ -353,6 +366,7 @@ export function calcularViabilidade(entrada: ViabilidadeInput) {
     linhas: { ...L, naoPrevistos, itbi, iptu },
     associativo: assoc ? A : null,
     grupos,
+    estimativas,
     ajustes: { removido: ajusteRemovido, lancado: ajusteLancado, delta: ajusteDelta },
     fluxo: {
       meses, vendas, correcaoRecebimentos: meses.map(corVgv), correcaoObra: meses.map(corObra),

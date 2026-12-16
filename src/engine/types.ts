@@ -50,8 +50,9 @@ export type LinhaCusto = (typeof LINHAS_CUSTO)[number];
 
 export interface ConfigLinha {
   curva: Curva;
+  /** a estimativa por percentual entra no cálculo? (os itens da linha sempre somam) */
   incide: boolean;
-  /** soma os itens detalhados em vez de usar o % */
+  /** legado das planilhas: a linha é só a soma dos itens */
   detalhado?: boolean;
 }
 
@@ -64,16 +65,35 @@ export interface AjusteUnidade {
   valores: number[];
 }
 
+export type FormaCalculo = "fixo" | "qtd" | "pct";
+export type BaseCalculo = "vgvVenda" | "vgvBruto" | "custoObra" | "recebimentos" | "valorTerreno";
+export type CorrecaoItem = "nenhuma" | "dataBase" | "obras" | "custoObra";
+
 export interface ItemCusto {
-  /** linha da viabilidade que o item detalha */
+  /** linha da viabilidade (subgrupo) a que o item pertence */
   linha: LinhaCusto | "naoPrevistos";
+  id?: string;
   cod: string;
   nome: string;
+  /** valor fixo (forma "fixo", ou itens antigos) */
   valor: number;
-  /** etapa do cronograma (nome) */
+  /** como o total é calculado (padrão: valor fixo) */
+  forma?: FormaCalculo;
+  qtd?: number;
+  unitario?: number;
+  unidade?: string;
+  pct?: number;
+  base?: BaseCalculo;
+  /** etapa do cronograma (nome) a partir da qual é pago */
   marco: Marco | string;
   mesesAposMarco: number;
   parcelas: number;
+  /** em vez de etapa + parcelas, distribui o total por uma curva */
+  curva?: Curva | null;
+  incide?: boolean;
+  correcao?: CorrecaoItem;
+  responsavel?: string;
+  conta?: string;
 }
 
 export interface ViabilidadeInput {

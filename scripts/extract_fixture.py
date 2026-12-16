@@ -48,6 +48,7 @@ if V35:
     for (de, ate), linha in FAIXAS:
         for r in range(de, ate + 1):
             val = X[f"J{r}"].value
+            if linha != "naoPrevistos" and not linhas[linha]["detalhado"]: continue  # a planilha só soma itens de linhas "Detalhado"
             if isinstance(val, (int, float)) and val:
                 itens.append(dict(linha=linha, cod=str(v(X, f"A{r}")), nome=v(X, f"B{r}") or "", valor=float(val), marco=v(X, f"L{r}"),
                                   mesesAposMarco=num(X, f"M{r}"), parcelas=num(X, f"N{r}")))
