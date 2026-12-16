@@ -105,15 +105,15 @@ tfoot td{font-weight:700;border-bottom:0}
 @media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .corpo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
-.menu{position:sticky;top:12px;display:grid;gap:14px}
+.menu{position:sticky;top:12px;display:grid;align-content:start;gap:10px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
 .menu-grupo{display:grid;gap:2px}
 .menu-grupo span{font-size:11px;font-weight:700;color:var(--mut);padding:0 10px 4px;text-transform:uppercase;letter-spacing:.06em}
-.menu button{border:0;background:none;text-align:left;padding:7px 10px;min-height:34px;color:var(--ink);font-weight:500;border-radius:8px}
+.menu button{border:0;background:none;text-align:left;padding:6px 10px;min-height:31px;color:var(--ink);font-weight:500;border-radius:8px}
 .menu button:hover{background:var(--card);color:var(--pri)}
 .menu button[aria-current]{background:var(--pri);color:#fff;font-weight:600}
 @media(max-width:900px){
   .corpo{grid-template-columns:minmax(0,1fr)}
-  .menu{position:static;display:flex;overflow-x:auto;gap:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .menu{position:static;display:flex;max-height:none;overflow-y:visible;overflow-x:auto;gap:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
   .menu-grupo{display:flex;gap:2px;flex:0 0 auto}.menu-grupo span{display:none}
   .menu button{flex:0 0 auto;white-space:nowrap}
 }
