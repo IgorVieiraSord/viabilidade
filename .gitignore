@@ -4,3 +4,7 @@ node_modules
 !.env.example
 *.xlsm
 tsconfig.tsbuildinfo
+
+# prévias: arquivos intermediários e capturas de teste
+prototipos/controle-gerencial/gerado/
+prototipos/controle-gerencial/excel/gerado/

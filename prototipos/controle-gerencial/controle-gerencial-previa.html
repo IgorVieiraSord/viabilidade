@@ -1,0 +1,1014 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle gerencial — prévia</title><style>/* Viabilidade — sistema visual
+   Fundo neutro frio, cartões brancos, azul-petróleo como cor de marca,
+   verde para resultado positivo, vermelho para risco/aporte, âmbar para alerta. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f5f8,#0c1117);--card:light-dark(#fff,#151c25);--ink:light-dark(#0f1b2a,#e8edf3);--mut:light-dark(#5e6b7b,#93a1b3);
+  --line:light-dark(#e3e8ef,#263241);--soft:light-dark(#f7f9fb,#111821);--pri:light-dark(#0b5d7a,#4fb3d4);--pri-2:light-dark(#e6f2f6,#12323f);
+  --pos:light-dark(#0a7d52,#3ccf91);--neg:light-dark(#c62a2a,#ff6b6b);--amber:light-dark(#b25e00,#f0a54a);--amber-2:light-dark(#fff4e5,#3a2a12);
+  --c1:#0b5d7a;--c2:#2f8fb5;--c3:#6fb6cf;--c4:#e09f3e;--c5:#9a7bb8;--c6:#8f9bab;--c7:#c96c6c;--lucro:#0a7d52;
+  --sombra:0 1px 2px rgb(15 27 42/.06),0 2px 8px rgb(15 27 42/.04);--r:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+h1,h2,h3{font-family:"Archivo",Inter,system-ui,sans-serif;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:800}
+h2{font-size:17px;font-weight:700}
+h3{font-size:14px;font-weight:700;margin:18px 0 8px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.nota{color:var(--mut);font-size:13px;margin:6px 0 12px}
+.nota.alerta{color:var(--amber);font-weight:600}
+.erro{color:var(--neg);font-weight:600}
+.scroll{overflow-x:auto}
+
+/* controles */
+button{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;min-height:40px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--pri);color:var(--pri)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button.pri:hover{filter:brightness(1.08);color:#fff}
+button.sec{background:var(--pri-2);border-color:transparent;color:var(--pri);margin-top:10px}
+button.link{border:0;background:none;text-decoration:underline;padding:4px;min-height:0;font-weight:500}
+button.mini{min-height:30px;padding:3px 10px;font-size:13px}
+input,select{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+input:focus,select:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:var(--pri)}
+input:disabled,select:disabled{background:var(--soft);color:var(--mut)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--pri)}
+
+/* tabelas */
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap;text-transform:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ctr,th.ctr{text-align:center}
+.kv td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0}
+tr.tot td{font-weight:700}
+tfoot td{font-weight:700;border-bottom:0}
+
+/* topo e login */
+.topo{background:#0d2333;color:#fff}
+.topo .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding-block:12px}
+.marca{font:800 19px Archivo,sans-serif;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:8px}
+.marca::before{content:"";width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#4fb3d4,#0a7d52)}
+.empresa{color:#a9bccb;flex:1 1 220px}
+.topo button.link{color:#cfe0ea}
+.login{max-width:420px;margin:10vh auto;padding:0 16px}
+.login .sub{color:var(--mut);margin:6px 0 24px}
+.login form{display:grid;gap:14px;background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--sombra)}
+.login label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.login .aviso{color:var(--amber);margin:0}
+
+/* lista de empreendimentos */
+.inicio{padding-block:28px 60px}
+.novo{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.novo input{flex:1 1 220px}
+.lista td small{display:block;color:var(--mut)}
+.lista a{text-decoration:none;color:var(--pri)}
+.vazio{color:var(--mut);padding:28px;text-align:center}
+
+/* cartões */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sombra);margin-bottom:16px}
+.card.sem-pad{padding:0;overflow:hidden}
+.card.sem-pad table td:first-child,.card.sem-pad table th:first-child{padding-left:18px}
+.card-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:6px}
+.card-cab .nota{margin:0}
+
+/* editor */
+.editor{padding-bottom:60px}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;padding-top:22px}
+.voltar{font-size:13px;color:var(--mut);text-decoration:none}
+.voltar:hover{color:var(--pri)}
+.estado{display:flex;gap:10px;align-items:center}
+.salvo{font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.salvo.salvo::before{content:"● ";color:var(--pos)}
+.salvo.pendente::before,.salvo.salvando::before{content:"● ";color:var(--amber)}
+.salvo.erro{color:var(--neg)}
+.salvo.ro::before{content:"🔒︎ "}
+
+.kpis{display:grid;grid-template-columns:minmax(180px,1.3fr) repeat(6,minmax(0,1fr));gap:1px;margin:16px 0 20px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sombra)}
+.kpis>div{background:var(--card);padding:14px 16px}
+.kpis .veredito{color:#fff;display:flex;flex-direction:column;justify-content:center}
+.kpis.ok .veredito{background:var(--pos)}.kpis.mid .veredito{background:var(--amber)}.kpis.bad .veredito{background:var(--neg)}
+.veredito span{font:800 20px Archivo,sans-serif;letter-spacing:-.01em}
+.veredito small{font-size:12px;opacity:.9}
+.k span{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.k b{display:block;font:800 clamp(18px,1.7vw,23px) Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:2px}
+.k small{display:block;font-size:11px;color:var(--mut)}
+.k small.pos{color:var(--pos)}.k small.neg{color:var(--neg)}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .veredito{grid-column:1/-1}}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.corpo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.menu{position:sticky;top:12px;display:grid;align-content:start;gap:10px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
+.menu-grupo{display:grid;gap:2px}
+.menu-grupo span{font-size:11px;font-weight:700;color:var(--mut);padding:0 10px 4px;text-transform:uppercase;letter-spacing:.06em}
+.menu button{border:0;background:none;text-align:left;padding:6px 10px;min-height:31px;color:var(--ink);font-weight:500;border-radius:8px}
+.menu button:hover{background:var(--card);color:var(--pri)}
+.menu button[aria-current]{background:var(--pri);color:#fff;font-weight:600}
+@media(max-width:900px){
+  .corpo{grid-template-columns:minmax(0,1fr)}
+  .menu{position:static;display:flex;max-height:none;overflow-y:visible;overflow-x:auto;gap:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .menu-grupo{display:flex;gap:2px;flex:0 0 auto}.menu-grupo span{display:none}
+  .menu button{flex:0 0 auto;white-space:nowrap}
+}
+.conteudo-cab{margin-bottom:14px}
+.conteudo-cab h2{font-size:22px;font-weight:800}
+.conteudo-cab p{color:var(--mut);margin:4px 0 0}
+.avisos{margin:0 0 16px;padding:12px 16px 12px 34px;border-radius:var(--r);background:var(--amber-2);color:var(--ink);font-size:14px;border:1px solid color-mix(in srgb,var(--amber) 30%,transparent)}
+.avisos li+li{margin-top:4px}
+
+.secao{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:0 16px;align-items:start}
+.secao>.card{margin-bottom:16px}
+.secao-larga{display:grid;gap:0}
+.grp{margin:0 0 16px}
+.grp legend{float:left;width:100%;font:700 15px Archivo,sans-serif;padding:0 0 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.grp legend+*{clear:both}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.f:last-of-type{border-bottom:0}
+.f label{font-size:14px;line-height:1.3}
+.f small{display:block;color:var(--mut);font-size:12px}
+.f.chk{grid-template-columns:minmax(0,1fr) auto}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--card);overflow:hidden}
+.in:focus-within{outline:2px solid var(--pri);outline-offset:-1px}
+.in input{border:0;border-radius:0;flex:1 1 auto;width:0;min-width:0;text-align:right;font-variant-numeric:tabular-nums;outline:0}
+.in span{flex:0 0 auto;padding:0 9px;color:var(--mut);font-size:12px;white-space:nowrap;background:var(--soft);align-self:stretch;display:flex;align-items:center;border-left:1px solid var(--line)}
+.f select,.f input[type=date]{width:100%}
+@media(max-width:480px){.f{grid-template-columns:minmax(0,1fr)}.f.chk{grid-template-columns:minmax(0,1fr) auto}}
+
+.grade input{width:100%;min-width:72px;padding:5px 7px}
+.grade td{padding:6px 8px 6px 0}
+.grade td.num input{text-align:right;font-variant-numeric:tabular-nums}
+.grade td.ctr input{width:18px;min-width:0}
+.grade select{min-width:200px}
+.grade tr.bloco td,.fluxo tr.bloco td{background:var(--soft);font-weight:700;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.grade tr.apagada td{color:var(--mut)}
+.grade tr.ativa td{background:var(--pri-2)}
+.parcelas{max-width:520px}
+.parcelas input[type=date]{min-width:150px}
+.vazio-cel{color:var(--mut);text-align:center;padding:14px}
+.link-cel{border:0;background:none;padding:0;min-height:0;color:var(--pri);font-weight:600}
+.altura{max-height:560px;overflow-y:auto}
+.altura thead th{position:sticky;top:0;background:var(--card);z-index:1}
+.altura-p{max-height:320px;overflow-y:auto}
+.filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.filtros label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.filtros .nota{margin:0}
+.selo{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--amber-2);color:var(--amber)}
+.selo.ok{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
+.mini-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.mini-kpis>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.mini-kpis b{display:block;font:800 20px Archivo,sans-serif;white-space:nowrap}
+.mini-kpis span{font-size:12px;color:var(--mut)}
+
+/* resultado */
+.fig{position:relative;width:100%}
+.fig svg{display:block}
+.fig text{font:12px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.fig text.lab{fill:var(--ink);font-weight:700;font-size:13px}
+.fig text.labr{fill:var(--neg);font-weight:700;font-size:13px}
+.fig text.mini{font-size:11px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 16px}
+.duas.larga-esq{grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}
+@media(max-width:1000px){.duas.larga-esq{grid-template-columns:minmax(0,1fr)}}
+.pilha{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0 14px;gap:2px}
+.pilha i{display:block;min-width:2px}
+.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}.c4{background:var(--c4)}.c5{background:var(--c5)}.c6{background:var(--c6)}.c7{background:var(--c7)}.lucro{background:var(--lucro)}
+.legenda{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
+.legenda li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 52px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.legenda li i{width:12px;height:12px;border-radius:3px}
+.legenda li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.legenda li em{font-style:normal;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.legenda li.tot{font-weight:700}
+.bar{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.bar i{display:block;height:12px;background:var(--neg);border-radius:3px;opacity:.85}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.linha-tempo{position:relative;margin:18px 0 8px;height:64px}
+.trilho{position:absolute;left:0;right:0;top:10px;height:8px;background:var(--soft);border-radius:4px;border:1px solid var(--line)}
+.fase{position:absolute;top:-1px;height:8px;background:var(--pri);border-radius:4px;font-size:0}
+.linha-tempo ol{list-style:none;margin:0;padding:0}
+.linha-tempo li{position:absolute;top:4px;width:2px;height:20px;background:var(--ink);font-size:0}
+.marcos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.marcos li{border-left:3px solid var(--pri);padding:2px 0 2px 10px}
+.marcos b{display:block;font:700 16px Archivo,sans-serif;text-transform:capitalize}
+.marcos span{display:block;font-size:13px}
+.marcos small{color:var(--mut)}
+.linha-tempo{display:none}
+
+/* fluxo mensal */
+.fluxo th,.fluxo td{text-align:right;font-size:12px;padding:5px 9px;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+.fluxo th:first-child,.fluxo td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;min-width:190px;padding-left:16px}
+.fluxo th small{color:var(--mut);font-weight:400}
+.fluxo tr.tot td{font-weight:700;background:var(--soft)}
+.fluxo tr.tot td:first-child{background:var(--soft)}
+.fluxo tr.saldo td{color:var(--mut)}
+.fluxo tr.bloco td{text-align:left}
+
+/* grade de vendas, curva de obra e INCC */
+.grade-meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:8px}
+.grade-meses label{display:grid;gap:2px;font-size:11px;color:var(--mut);text-transform:capitalize}
+.grade-meses input{width:100%;text-align:right;padding:5px 7px}
+.grade-meses label.lanc span{color:var(--pri);font-weight:700}
+.curva-obra{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px}
+.curva-obra label{display:grid;gap:3px;font-size:11px;color:var(--mut);align-content:end;text-transform:capitalize}
+.curva-obra i{display:block;background:var(--c2);border-radius:3px 3px 0 0;min-height:2px}
+.curva-obra input{width:100%;text-align:right;padding:4px 6px;font-size:13px}
+details summary{cursor:pointer;color:var(--pri);font-weight:600;font-size:14px;margin-top:8px}
+.aprovar{display:flex;flex-wrap:wrap;gap:8px}
+.aprovar input{flex:1 1 280px}
+
+/* quadro do motor de financiamento */
+.motor{display:grid;gap:12px;border-left:5px solid var(--pri)}
+.motor-cab{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.motor-cab h3{margin:0}
+.motor dl{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px!important}
+.motor dl div{flex-direction:column;justify-content:flex-start!important;gap:2px!important;border:1px solid var(--line)!important;border-radius:8px;padding:8px 12px!important}
+.erro-tela{border-left:5px solid var(--neg)}
+.motor.assoc{border-left-color:var(--pos)}.motor.nenhum{border-left-color:var(--mut)}
+.motor h3{margin:6px 0 6px;font-size:18px}
+.motor p{margin:0 0 6px;font-size:14px;line-height:1.55}
+.selo-motor{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--pri);background:var(--pri-2);padding:3px 8px;border-radius:99px}
+.motor.assoc .selo-motor{color:var(--pos);background:color-mix(in srgb,var(--pos) 14%,transparent)}
+.motor dl{margin:0;display:grid;gap:0;align-content:start}
+.motor dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.motor dt{color:var(--mut);flex:1 1 auto}.motor dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+@media(max-width:1100px){.motor{grid-template-columns:minmax(0,1fr)}}
+.link-voltar{border:0;background:none;padding:0;min-height:0;font-weight:500;cursor:pointer}
+.lista-proj tr{cursor:pointer}.lista-proj tr:hover td{background:var(--soft)}
+
+/* painel de decisão e resultado detalhado */
+.placar{display:flex;flex-wrap:wrap;gap:8px}
+.placar b{font-size:12px;padding:3px 10px;border-radius:99px}
+.placar .ok,.sem.ok{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
+.placar .atencao,.sem.atencao{background:var(--amber-2);color:var(--amber)}
+.placar .ruim,.sem.ruim{background:color-mix(in srgb,var(--neg) 12%,transparent);color:var(--neg)}
+.grupos-ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 28px}
+.grupo-ind h3{margin:10px 0 4px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.ind{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ind-nome small{display:block;color:var(--mut);font-size:12px}
+.ind b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sem{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.dre td,.dre th{padding:7px 10px 7px 0}
+.dre tr.sub td{font-weight:700;background:var(--soft)}
+.dre tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.dre tr.receita td{font-weight:700}
+.legenda.uma{grid-template-columns:minmax(0,1fr)}
+.legenda-linhas{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:8px 0 0;font-size:13px}
+.legenda-linhas li{display:flex;align-items:center;gap:6px}
+.legenda-linhas i{display:inline-block;width:16px;height:4px;border-radius:2px}
+.anual td,.anual th{padding:8px 14px 8px 0}
+
+/* cenários e sócios */
+.ponto{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.comparacao td.melhor{color:var(--pos);font-weight:700}
+.comparacao td.pior{color:var(--neg)}
+.comparacao th{white-space:nowrap}
+.grade .in{min-width:110px}
+.rateio .in{min-width:96px}
+.rateio tr.geral td{background:var(--pri-2)}
+.rateio tr.invalida td:first-child{color:var(--neg)}
+.cab-socio{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.cab-socio input{min-width:110px;font-weight:600}
+.cartoes-socios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-bottom:16px}
+.cartoes-socios .card{margin:0}
+.socio{border-top:4px solid var(--c1)}
+.socio h3{margin:0 0 8px;font-size:17px}
+.socio dl{margin:0}
+.socio dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.socio dt{color:var(--mut)}.socio dd{margin:0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* densidade: premissas mais compactas */
+.secao{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 14px}
+.secao>.card,.grp{margin-bottom:14px}
+.card.grp{padding:14px 16px}
+.f{padding:4px 0;gap:10px;grid-template-columns:minmax(0,1fr) minmax(120px,170px)}
+.f label{font-size:13.5px}
+.f small{font-size:11.5px}
+.f input,.f select{padding:5px 8px;font-size:14px}
+.in input{padding:5px 8px}
+.grp legend{font-size:14px;padding-bottom:6px}
+.conteudo-cab{margin-bottom:10px}
+.conteudo-cab h2{font-size:20px}
+.resumo-secao{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.resumo-secao>div{padding:10px 12px}
+.resumo-secao b{font-size:18px}
+.resumo-secao small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.resumo-secao span{display:block}
+.resumo-secao .vendas-mes{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.vendas-mes .tit{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+
+/* premissas em colunas: cada cartão encaixa logo abaixo do anterior, sem buracos */
+.secao{display:block;columns:3 420px;column-gap:14px}
+.secao>.card,.secao>.grp{break-inside:avoid;display:block;width:100%;margin:0 0 14px}
+
+/* dica ao passar o mouse nos gráficos */
+.fig svg{cursor:crosshair}
+.dica{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.45;min-width:170px;box-shadow:0 6px 20px rgb(0 0 0/.18);transform:translate(12px,0)}
+.dica.esq{transform:translate(calc(-100% - 12px),0)}
+.dica b{display:block;font-size:13px;margin-bottom:3px}
+.dica span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dica span i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.dica em{font-style:normal;font-weight:700;margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums}
+
+/* aba custos (v2) */
+.barra-grupo{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) auto 64px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.barra-grupo i{display:block;height:14px;border-radius:4px}
+.barra-grupo b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.barra-grupo em{font-style:normal;color:var(--mut);text-align:right;font-size:13px}
+.grupo-custo{margin-bottom:14px}
+.grupo-cab{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.grupo-cab i{width:12px;height:12px;border-radius:3px}
+.grupo-cab h3{margin:0;font-size:15px;flex:1}
+.grupo-cab b{font-variant-numeric:tabular-nums}
+.card.grupo-custo:not(.sem-pad) .grupo-cab{margin:-18px -20px 10px}
+.linha-custo{display:grid;grid-template-columns:minmax(200px,1.6fr) minmax(120px,.8fr) 130px minmax(170px,1fr) auto;gap:6px 16px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line)}
+.linha-custo:last-child{border-bottom:0}
+.linha-custo.desligada .lc-nome b,.linha-custo.desligada .lc-valor b{color:var(--mut);text-decoration:line-through}
+.lc-nome b{display:block;font-size:14px}
+.lc-nome small,.lc-valor small{display:block;color:var(--mut);font-size:12px}
+.lc-valor{text-align:right}.lc-valor b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.quando{display:grid;gap:1px}
+.quando svg rect{fill:var(--c2)}
+.quando small{font-size:11px;color:var(--mut);white-space:nowrap}
+.vazio-q{font-size:12px;color:var(--mut)}
+.lc-quando{display:grid;gap:2px;font-size:11px;color:var(--mut)}
+.lc-quando select{font-size:13px;padding:5px 7px;color:var(--ink)}
+.lc-acoes{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.interruptor{display:flex;align-items:center;gap:6px;font-size:13px}
+.lc-itens{grid-column:1/-1;background:var(--soft);border-radius:8px;padding:10px 12px}
+.itens{border:0;padding:0;margin:0}
+@media(max-width:1100px){.linha-custo{grid-template-columns:minmax(0,1fr) auto}.quando,.lc-quando{grid-column:1/-1}.lc-acoes{grid-column:1/-1;justify-content:flex-start}}
+
+/* cronograma */
+.cronograma{margin-bottom:14px}
+.crono td{padding:5px 10px 5px 0}
+.crono td.data{white-space:nowrap;text-transform:capitalize;color:var(--mut)}
+.crono select{min-width:190px}
+.crono .in{min-width:120px}
+.crono tr.extra td:first-child input{min-width:250px;font-weight:600}
+.gantt,.gantt-cab{min-width:260px;width:40%}
+.gantt-eixo{position:relative;height:14px}
+.gantt-eixo span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mut);font-weight:400}
+.gantt-trilho{position:relative;height:18px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.gantt-trilho .seg{position:absolute;top:6px;height:6px;border-radius:3px;background:var(--c3)}
+.gantt-trilho .pt{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--pri);border:2px solid var(--card)}
+.gantt-trilho .pt.extra{background:var(--c4)}
+
+.participantes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.participante{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--soft)}
+.participante input{min-width:200px;font-weight:600}
+.participantes>.sec{margin-top:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* aba custos (modelo Hype) */
+.custos-hype .ferr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.custos-hype .ferr input{flex:1 1 280px;padding:9px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12.5px;padding:5px 11px;min-height:0;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.legenda-mock .pill{margin-left:6px}
+.arv{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sombra);margin-bottom:14px}
+.cab-arv,.arv .it,.arv .sg,.arv .gr{display:grid;grid-template-columns:minmax(150px,1.5fr) 128px minmax(170px,1.5fr) 118px minmax(130px,1fr) 44px;gap:10px;align-items:center;padding:8px 16px}
+.cab-arv{font-size:11.5px;color:var(--mut);font-weight:600;background:var(--soft);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+.cab-arv .dir{text-align:right}
+.arv .gr{background:var(--soft);border-top:1px solid var(--line);font-weight:700;cursor:pointer}
+.arv .gr:first-of-type{border-top:0}
+.arv .seta{display:inline-block;width:16px;color:var(--mut)}
+.arv .gr .ic{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:middle}
+.arv .sg{font-weight:600;font-size:14px;border-top:1px solid var(--line);padding-left:32px;cursor:pointer}
+.arv .sg:hover,.arv .gr:hover{background:color-mix(in srgb,var(--pri) 5%,var(--soft))}
+.arv .it{border-top:1px solid var(--line);font-size:14px;padding-left:54px;cursor:pointer}
+.arv .it.est{cursor:default;background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.arv .it:not(.est):hover{background:var(--pri-2)}
+.arv .it.off .c-nome b,.arv .it.off .c-tot b{color:var(--mut);text-decoration:line-through}
+.arv .it.sel{background:var(--pri-2)}
+.c-nome small{display:block;color:var(--mut);font-size:12px}
+.arv .c-tot{text-align:right}.arv .c-tot b{display:block;white-space:nowrap;font-variant-numeric:tabular-nums}.arv .c-tot small{display:block;color:var(--mut);font-size:11.5px}
+.tag-resp{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.pill{display:inline-block;line-height:1.5;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:6px;white-space:nowrap}
+.pill.pf{background:#e8eef4;color:#3d5266}.pill.pq{background:#e6f2f6;color:#0b5d7a}.pill.pp{background:#fff1dd;color:#9a5a00}.pill.pc{background:#eaf6ef;color:#0a7d52}
+.como-t{font-size:13px}
+.link-aba{display:block;border:0;background:none;padding:0;min-height:0;font-size:12px;color:var(--pri);font-weight:500;margin-top:2px}
+.arv .c-quando{display:grid;gap:3px}.q-t{font-size:12.5px}
+.arv .c-quando select{font-size:12.5px;padding:4px 6px}
+.spark{position:relative;height:8px;background:var(--soft);border-radius:4px;display:block;overflow:hidden}
+.spark i{position:absolute;top:0;width:3px;height:8px;background:var(--c2);border-radius:1px}
+.sw{position:relative;display:inline-block;width:36px;height:20px;cursor:pointer}.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;background:#cfd6de;border-radius:99px;pointer-events:none}.sw i::after{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--pos)}.sw input:checked+i::after{left:18px}
+.sw input:focus-visible+i{outline:2px solid var(--pri);outline-offset:2px}
+.painel{border:1px solid var(--pri);border-radius:10px;margin:4px 16px 12px 54px;padding:12px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;background:var(--card)}
+.painel label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.painel input,.painel select{font-size:14px;padding:6px 8px;color:var(--ink);width:100%}
+.painel .full{grid-column:span 2}
+.painel-acoes{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.painel-acoes .link{color:var(--neg)}
+.arv .add{display:flex;flex-wrap:wrap;gap:6px 18px;padding:6px 16px 8px 54px;border-top:1px solid var(--line)}
+.arv .add .link{color:var(--pri);font-weight:600;font-size:13px;text-decoration:none}
+.mini-kpis .ponto{width:9px;height:9px}
+@media(max-width:1100px){
+  .cab-arv{display:none}
+  .arv .it,.arv .sg,.arv .gr{grid-template-columns:minmax(0,1fr) auto}
+  .arv .c-resp,.arv .c-como,.arv .c-quando{grid-column:1/-1}
+  .arv .gr>span:empty,.arv .sg>span:empty{display:none}
+  .painel{grid-template-columns:repeat(2,minmax(0,1fr));margin-left:16px}
+}
+@media(max-width:480px){.painel{grid-template-columns:minmax(0,1fr)}.painel .full{grid-column:auto}.arv .it{padding-left:24px}}
+.legenda-mock{line-height:2}
+.cab-arv>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.arv .c-como{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;min-width:0}.arv .c-como .link-aba{flex-basis:100%;text-align:left}
+.arv .sg,.arv .it{padding-left:16px}
+.arv .sg>span:first-child{padding-left:16px}
+.arv .it>.c-nome{padding-left:38px}
+@media(max-width:1100px){.arv .it>.c-nome{padding-left:22px}}
+
+:root{color-scheme:light}
+body{background:var(--bg)}
+
+.topo nav{display:flex;gap:4px;margin-left:18px}.topo nav a{color:#cfe0ea;text-decoration:none;padding:6px 12px;border-radius:7px;font-weight:500;font-size:14px}.topo nav a.on{background:#1d3a4f;color:#fff}
+.topo .dir{margin-left:auto;color:#9fb6c6;font-size:13px}
+.ilus{background:var(--amber-2);color:var(--amber);border:1px solid #f3d9b0;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;margin:16px 0 0}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:18px 0 14px}
+.cab small{color:var(--mut);display:block;font-size:13px;margin-bottom:4px}
+.kp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sombra);margin-bottom:16px}
+.kp>div{background:var(--card);padding:12px 14px}.kp span{font-size:12px;color:var(--mut);display:block}.kp b{font:800 21px Archivo,sans-serif;display:block;white-space:nowrap}.kp small{font-size:12px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--soft)}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr:last-child td{border-bottom:0}
+.fs{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.f-v{background:#eef1f5;color:#5e6b7b}.f-l{background:#e6f2f6;color:#0b5d7a}.f-o{background:#fff1dd;color:#9a5a00}.f-e{background:#eaf6ef;color:#0a7d52}
+.sem{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.s-ok{background:var(--pos)}.s-at{background:var(--amber)}.s-ru{background:var(--neg)}
+.pb{height:7px;background:var(--soft);border-radius:4px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:6px}.pb i{display:block;height:100%;background:var(--c2)}
+.pn small{display:block;color:var(--mut);font-size:11.5px}
+.al{display:grid;gap:8px}.al>div{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 12px;border-radius:9px;background:var(--soft);border:1px solid var(--line)}
+.al b.ic{font-size:13px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.ic.a{background:var(--amber)}.ic.r{background:var(--neg)}.ic.i{background:var(--c2)}
+.al small{display:block;color:var(--mut)}
+.tp{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px}.tp.e{background:#eaf6ef;color:#0a7d52}.tp.s{background:#fde8e8;color:#b42323}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.abas{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px;flex-wrap:wrap}.abas a{padding:9px 14px;font-size:14px;font-weight:500;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent}.abas a.on{color:var(--pri);border-color:var(--pri);font-weight:700}
+.esp{display:grid;gap:4px}.esp .and{display:grid;grid-template-columns:40px repeat(4,minmax(0,1fr));gap:4px;align-items:center}
+.esp .and>span{font-size:11.5px;color:var(--mut);text-align:right;padding-right:4px}
+.u{border-radius:6px;padding:5px 4px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.15;border:1px solid transparent}.u small{display:block;font-weight:500;font-size:10px;opacity:.85}
+.u.disp{background:#fff;border-color:var(--line);color:var(--ink)}.u.vend{background:#0a7d52;color:#fff}.u.scp{background:#9a7bb8;color:#fff}.u.perm{background:#8f9bab;color:#fff}.u.res{background:#e09f3e;color:#fff}.u.vazio{visibility:hidden}
+.ct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.ct div{background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 10px}.ct span{font-size:11.5px;color:var(--mut);display:block}.ct b{font-size:15px}
+.tl{display:flex;gap:6px;margin-top:8px}.tl div{flex:1;border-radius:8px;padding:7px 8px;font-size:12px;border:1px dashed var(--line);background:var(--card)}.tl div.ok{border:1px solid #bfe3d2;background:#eaf6ef}.tl b{display:block;font-size:13px}
+.dif.neg{color:var(--neg)}.dif.pos{color:var(--pos)}
+
+.clic{cursor:pointer}.clic:hover td{background:var(--pri-2)}.abrir{font-size:12px;color:var(--pri);font-weight:600;margin-left:6px}
+.view{display:none}.view.on{display:block}.aba{display:none}.aba.on{display:block}
+.abas a{cursor:pointer}.topo nav a{cursor:pointer}
+.u{cursor:pointer}.u.sel{outline:3px solid var(--pri);outline-offset:1px}
+.det dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 10px;font-size:14px}.det dt{color:var(--mut)}.det dd{margin:0;font-weight:600;text-align:right}
+.st{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px}.st.pg{background:#eaf6ef;color:#0a7d52}.st.av{background:#eef1f5;color:#5e6b7b}.st.at{background:#fde8e8;color:#b42323}
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:8px 0}.frm label{display:grid;gap:3px;font-size:12px;color:var(--mut)}.frm input,.frm select{font-size:14px;padding:6px 8px}
+.alt{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.barras{display:flex;align-items:flex-end;gap:3px;height:150px;padding:6px 0;border-bottom:1px solid var(--line)}.barras div{flex:1;background:var(--c2);border-radius:3px 3px 0 0;position:relative;min-height:1px}.barras div:hover{background:var(--pri)}
+.barras div[data-t]:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#0d2333;color:#fff;font-size:11.5px;padding:3px 7px;border-radius:5px;white-space:nowrap;margin-bottom:4px;z-index:3}
+.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}
+.cen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cen .card h2{margin-bottom:8px}.cen dl{display:grid;grid-template-columns:auto auto;gap:6px 10px;font-size:14px;margin:0}.cen dt{color:var(--mut)}.cen dd{margin:0;text-align:right;font-weight:700}
+.cen .card.prov{border:2px solid var(--pri)}
+@media(max-width:1000px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important}.g2,.cen,.ct{grid-template-columns:minmax(0,1fr)!important}.topo nav{display:none}.cab{flex-wrap:wrap}.tl{flex-wrap:wrap}.tl div{flex:1 1 40%}.card.sem-pad{overflow-x:auto}.frm{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+#mod{display:none;position:fixed;inset:0;background:rgb(13 35 51/.45);z-index:50;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto}#mod.on{display:flex}
+.mod-c{background:var(--card);border-radius:14px;padding:20px 22px;max-width:720px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.25)}.mod-c dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.mod-c dd{margin:0;text-align:right;font-weight:700}
+.barras div{cursor:pointer}.barras div.pas{background:#0a7d52}
+table.med input{font-size:13px;padding:4px 6px;width:100%}table.med input.num{width:120px;text-align:right}table.med input.pct{width:64px;text-align:right}
+table.t td input[type=month],table.t td input[type=number]{font-size:13px;padding:4px 6px}
+.selo{font-size:11px;color:var(--amber);font-weight:700;background:var(--amber-2);padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle}
+.box table.t{width:100%;table-layout:fixed}.box table.t td{padding:6px 4px}.box table.t td input{width:100%;box-sizing:border-box}.box table.t td:last-child{width:84px}.box table.t td:first-child{width:170px}
+.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}.passos button{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;color:var(--mut);cursor:pointer;text-align:left}.passos button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--mut);flex:none}.passos button.on{border-color:var(--pri);color:var(--pri);background:var(--pri-2)}.passos button.on b{background:var(--pri);color:#fff}
+table.cfg input{font-size:13px;padding:4px 6px;width:100%}table.cfg input.num{width:130px;text-align:right}table.cfg td.acoes{white-space:nowrap;text-align:right}table.cfg td.acoes .mini{margin-left:4px}table.cfg tr.l1 td,table.cfg tr.l2 td{cursor:default}table.cfg tr.l1 td:first-child,table.cfg tr.l2 td:first-child{cursor:pointer}table.cfg tr.l2 td:first-child{padding-left:20px}
+.cks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.cks .ok{color:#0a7d52;font-weight:600}.cks .bad{color:#b42323;font-weight:700}
+@media(max-width:1000px){.passos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cmes{display:flex;gap:4px}.cmes select{flex:1 1 auto;min-width:0;font-size:14px;padding:6px 6px}
+.pills{display:flex;gap:4px;flex-wrap:wrap}.pills button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}.pills button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.barra-ob{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.barra-ob input[type=search]{padding:7px 10px;font-size:14px}.lin{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}.lin select{font-size:14px;padding:5px 6px}
+table.ob td,table.rae td{vertical-align:middle}table.ob tr.l1 td,table.rae tr.l1 td{background:var(--soft);font-weight:800;cursor:pointer}table.ob tr.l2 td,table.rae tr.l2 td{font-weight:700;cursor:pointer}table.ob tr.l2 td:first-child{padding-left:26px}table.ob tr.it td:first-child{padding-left:46px;font-size:13.5px}table.rae tr.l2 td:nth-child(2){padding-left:22px}
+table.ob tr.tot td,table.rae tr.tot td{font-weight:800;border-top:2px solid var(--line)}table.ob select{font-size:13px;padding:4px 6px}table.ob input.pct,.alt input.pct{width:70px;text-align:right;font-size:13px;padding:4px 6px}
+.seta{display:inline-block;width:14px;color:var(--mut)}.mut{color:var(--mut)}
+.evs{display:flex;flex-wrap:wrap;gap:3px;max-width:330px}.evb{width:24px;height:22px;border:1px solid #c9d2dc;border-radius:5px;background:#fff;font-size:10.5px;font-weight:700;padding:0;cursor:pointer;color:#fff}.evb:hover:not(:disabled){border-color:var(--pri)}.evb.now{background:var(--pri);border-color:var(--pri)}.evb.old{background:#0a7d52;border-color:#0a7d52;cursor:default}.evb.fut{background:#e3e8ee;color:#6b7a8c;cursor:default}
+.legc span{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--mut)}.legc span i{width:12px;height:3px;display:inline-block}
+.dl2{display:grid;grid-template-columns:auto auto;gap:6px 12px;font-size:14px;margin:8px 0 12px}.dl2 dt{color:var(--mut)}.dl2 dd{margin:0;text-align:right;font-weight:700}
+tr.sel td{background:var(--pri-2)}
+</style></head><body>
+<header class="topo"><div class="wrap"><span class="marca">Viabilidade</span><nav><a id="nCart" class="on" onclick="ver('cart')">Carteira</a><a id="nProj" onclick="abrir()">Projetos</a><a id="nCont" onclick="ver('cont')">Contratos</a><a id="nInv" onclick="ver('inv')">Investidores</a><a id="nRel" onclick="ver('rel')">Relatórios</a></nav><span class="dir">Prévia do controle gerencial</span></div></header>
+<main class="wrap">
+<div class="ilus">Prévia de navegação. Do Gallery vêm da sua modelagem: espelho, status, preços, parcelas de cada unidade vendida, recebido e gasto mês a mês até nov/26. Lucro, orçado, contratos, medições, cenários, investidores e os outros projetos são fictícios. Nada aqui é salvo: ao recarregar a página tudo volta ao início.</div>
+<section id="vCart" class="view on">
+<div class="cab"><div><small>Posição em 16/dez/2026 · 4 projetos</small><h1>Carteira de projetos</h1></div><div style="display:flex;gap:8px"><button>Importar Sienge</button><button class="pri">Gerar relatório</button></div></div>
+<div class="kp"><div><span>VGV total</span><b>R$ 287 mi</b><small>4 projetos</small></div><div><span>Vendido</span><b>R$ 90 mi</b><small>31% do VGV</small></div><div><span>Estoque</span><b>R$ 156 mi</b><small>a preço de tabela</small></div>
+<div><span>A receber (carteira)</span><b>R$ 38 mi</b><small>contratos assinados</small></div><div><span>Dívida total</span><b class="neg">R$ 27 mi</b><small>3 contratos</small></div><div><span>Caixa hoje</span><b>R$ 2,8 mi</b><small>todas as contas</small></div><div><span>Exposição projetada</span><b class="neg">R$ 3,5 mi</b><small>pico em mar/28</small></div></div>
+<div class="card sem-pad"><div class="card-cab" style="padding:14px 18px 6px"><h2>Projetos</h2><span class="nota">clique para abrir o controle do projeto</span></div>
+<table class="t"><thead><tr><th>Projeto</th><th>Fase</th><th class="n">VGV</th><th>Vendido</th><th>Obra</th><th class="n">Margem tendência</th><th>Situação</th></tr></thead><tbody><tr class="clic" onclick="abrir()"><td><b>Gallery</b> <span class="abrir">abrir →</span><div class="pn"><small>Fundo / investidor</small></div></td><td><span class="fs f-o">Em obra</span></td>
+<td class="n">R$ 107,0 mi</td><td><span class="pb"><i style="width:21%"></i></span>21%</td><td><span class="pb"><i style="width:3%;background:#e09f3e"></i></span>3%</td>
+<td class="n">11,3%</td><td><span class="sem s-at"></span>Lucro tendência abaixo do aprovado</td></tr><tr><td><b>Residencial Exemplo A</b><div class="pn"><small>MCMV associativo</small></div></td><td><span class="fs f-l">Lançado</span></td>
+<td class="n">R$ 58,4 mi</td><td><span class="pb"><i style="width:53%"></i></span>53%</td><td><span class="pb"><i style="width:12%;background:#e09f3e"></i></span>12%</td>
+<td class="n">9,4%</td><td><span class="sem s-ok"></span>Dentro do previsto</td></tr><tr><td><b>Edifício Exemplo B</b><div class="pn"><small>Plano Empresário</small></div></td><td><span class="fs f-e">Entregue</span></td>
+<td class="n">R$ 49,6 mi</td><td><span class="pb"><i style="width:89%"></i></span>89%</td><td><span class="pb"><i style="width:100%;background:#e09f3e"></i></span>100%</td>
+<td class="n">8,1%</td><td><span class="sem s-ok"></span>Repasses em andamento</td></tr><tr><td><b>Terreno Exemplo C</b><div class="pn"><small>—</small></div></td><td><span class="fs f-v">Viabilidade</span></td>
+<td class="n">R$ 72,0 mi</td><td><span class="pb"><i style="width:0%"></i></span>0%</td><td><span class="pb"><i style="width:0%;background:#e09f3e"></i></span>0%</td>
+<td class="n">11,2%</td><td><span class="sem s-ok"></span>Versão aprovada v3</td></tr></tbody></table></div>
+<div class="g2"><div class="card"><div class="card-cab"><h2>Caixa consolidado projetado</h2><span class="nota">realizado até nov/26 + tendência de todos os projetos</span></div><svg viewBox="0 0 640 200" width="100%" role="img" aria-label="Caixa consolidado projetado">
+<line x1="40" x2="630" y1="161.3" y2="161.3" stroke="#8f9bab" stroke-dasharray="3 3"/>
+<text x="36" y="165" font-size="11" fill="#5e6b7b" text-anchor="end">0</text>
+<path d="M40.0,146.5 L56.4,151.1 L72.8,155.4 L89.2,159.3 L105.6,162.9 L121.9,166.1 L138.3,169.0 L154.7,171.6 L171.1,173.8 L187.5,175.7 L203.9,177.2 L220.3,178.4 L236.7,179.3 L253.1,179.8 L269.4,180.0 L285.8,179.9 L302.2,179.4 L318.6,178.5 L335.0,177.4 L351.4,175.9 L367.8,174.0 L384.2,171.8 L400.6,169.3 L416.9,166.5 L433.3,163.3 L449.7,159.7 L466.1,147.0 L482.5,134.3 L498.9,121.6 L515.3,108.9 L531.7,96.2 L548.1,83.5 L564.4,70.8 L580.8,58.1 L597.2,45.4 L613.6,32.7 L630.0,20.0" fill="none" stroke="#0b5d7a" stroke-width="2.5"/>
+<circle cx="269.4" cy="180.0" r="4.5" fill="#c62a2a"/><text x="269.4" y="168" font-size="12" font-weight="700" fill="#c62a2a" text-anchor="middle">pico −R$ 3,5 mi · mar/28</text>
+<text x="40" y="196" font-size="11" fill="#5e6b7b" text-anchor="middle">jan/27</text><text x="237" y="196" font-size="11" fill="#5e6b7b" text-anchor="middle">jan/28</text><text x="433" y="196" font-size="11" fill="#5e6b7b" text-anchor="middle">jan/29</text><text x="614" y="196" font-size="11" fill="#5e6b7b" text-anchor="middle">dez/29</text></svg></div>
+<div class="card"><div class="card-cab"><h2>Alertas</h2></div><div class="al">
+<div><b class="ic r">!</b><div><b>Gallery — estoque fora do fluxo</b><small>29 unidades (R$ 41,6 mi) sem projeção de recebimento</small></div></div>
+<div><b class="ic a">!</b><div><b>Gallery — vendas abaixo do previsto</b><small>15 de 56 unidades vendáveis; previsto 22 até dez/26</small></div></div>
+<div><b class="ic a">!</b><div><b>Exemplo A — 3 parcelas com mais de 60 dias</b><small>R$ 48 mil em atraso</small></div></div>
+<div><b class="ic i">i</b><div><b>Exemplo B — 11 repasses pendentes</b><small>R$ 5,2 mi previstos até mar/27</small></div></div></div></div></div>
+<div class="g2"><div class="card sem-pad"><div class="card-cab" style="padding:14px 18px 6px"><h2>Próximos compromissos · 90 dias</h2></div>
+<table class="t"><thead><tr><th>Data</th><th>Projeto</th><th>O quê</th><th class="n">Valor</th></tr></thead><tbody>
+<tr><td>05/jan/27</td><td>Gallery</td><td><span class="tp s">saída</span> Juros contrato Fundo Alfa</td><td class="n neg">−R$ 96.000</td></tr>
+<tr><td>15/jan/27</td><td>Gallery</td><td><span class="tp e">entrada</span> Tranche 3 do Fundo Alfa</td><td class="n pos">R$ 4.000.000</td></tr>
+<tr><td>20/jan/27</td><td>Exemplo A</td><td><span class="tp e">entrada</span> Liberação Caixa (medição 12)</td><td class="n pos">R$ 1.380.000</td></tr>
+<tr><td>10/fev/27</td><td>Exemplo B</td><td><span class="tp s">saída</span> Amortização Plano Empresário</td><td class="n neg">−R$ 2.100.000</td></tr>
+<tr><td>mar/27</td><td>Exemplo B</td><td><span class="tp e">entrada</span> 11 repasses previstos</td><td class="n pos">R$ 5.200.000</td></tr></tbody></table></div>
+<div class="card sem-pad"><div class="card-cab" style="padding:14px 18px 6px"><h2>Investidores e sócios</h2></div>
+<table class="t"><thead><tr><th>Quem</th><th class="n">Aplicado</th><th class="n">A receber</th><th>Projetos</th></tr></thead><tbody>
+<tr><td><b>Fundo Alfa</b><div class="pn"><small>dívida · IPCA + 12% a.a.</small></div></td><td class="n">R$ 8,0 mi</td><td class="n">R$ 9,6 mi</td><td>Gallery</td></tr>
+<tr><td><b>Investidores SCP</b><div class="pn"><small>7 unidades</small></div></td><td class="n">R$ 5,1 mi</td><td class="n">—</td><td>Gallery</td></tr>
+<tr><td><b>Sócio Beta</b><div class="pn"><small>30% do resultado</small></div></td><td class="n">R$ 2,4 mi</td><td class="n">R$ 3,1 mi</td><td>Exemplo A</td></tr></tbody></table></div></div>
+</section>
+<section id="vProj" class="view">
+<div class="cab"><div><small><a onclick="ver('cart')" style="cursor:pointer;text-decoration:underline">← Carteira</a> · Em obra · funding: Fundo / investidor</small><h1>Gallery</h1></div><div style="display:flex;gap:8px"><button onclick="irAba('realizado')">Importar Sienge</button><button onclick="novaVenda()">Nova venda</button><button class="pri">Gerar relatório</button></div></div>
+<nav class="abas" id="abas"></nav>
+<div class="aba on" id="a-resumo">
+<div class="kp"><div><span>Lucro tendência</span><b>R$ 12,1 mi</b><small class="neg">−R$ 1,4 mi vs aprovado</small></div><div><span>Margem tendência</span><b>11,3%</b><small>aprovado 12,6%</small></div><div><span>Vendido</span><b>15 de 56</b><small>R$ 14,9 mi · 27%</small></div><div><span>Recebido até hoje</span><b>R$ 9,1 mi</b><small>vendas, até nov/26</small></div><div><span>Gasto até hoje</span><b>R$ 6,0 mi</b><small>realizado Sienge</small></div><div><span>Obra</span><b>3%</b><small>previsto 4%</small></div><div><span>Saldo devedor</span><b class="neg">R$ 8,0 mi</b><small>Fundo Alfa</small></div></div>
+<div class="g2"><div class="card"><div class="card-cab"><h2>Espelho de vendas</h2><span class="nota">72 apartamentos · clique numa unidade para ver a venda e as parcelas</span></div>
+<div class="esp"><div class="and"><span>20º</span><div onclick="irUnid(this)" class="u perm">201<small>R$ 1,47 mi</small></div><div onclick="irUnid(this)" class="u perm">202<small>R$ 1,51 mi</small></div><div onclick="irUnid(this)" class="u perm">203<small>R$ 1,44 mi</small></div><div onclick="irUnid(this)" class="u disp">204<small>R$ 1,43 mi</small></div></div><div class="and"><span>18º</span><div onclick="irUnid(this)" class="u disp">181<small>R$ 2,90 mi</small></div><div onclick="irUnid(this)" class="u disp">182<small>R$ 3,03 mi</small></div><div onclick="irUnid(this)" class="u disp">183<small>R$ 2,87 mi</small></div><div onclick="irUnid(this)" class="u disp">184<small>R$ 2,86 mi</small></div></div><div class="and"><span>17º</span><div onclick="irUnid(this)" class="u disp">171<small>R$ 1,46 mi</small></div><div onclick="irUnid(this)" class="u perm">172<small>R$ 1,50 mi</small></div><div onclick="irUnid(this)" class="u vend">173<small>R$ 1,22 mi</small></div><div onclick="irUnid(this)" class="u perm">174<small>R$ 1,42 mi</small></div></div><div class="and"><span>16º</span><div onclick="irUnid(this)" class="u disp">161<small>R$ 1,45 mi</small></div><div onclick="irUnid(this)" class="u disp">162<small>R$ 1,49 mi</small></div><div onclick="irUnid(this)" class="u disp">163<small>R$ 1,41 mi</small></div><div onclick="irUnid(this)" class="u disp">164<small>R$ 1,41 mi</small></div></div><div class="and"><span>15º</span><div onclick="irUnid(this)" class="u disp">151<small>R$ 1,43 mi</small></div><div onclick="irUnid(this)" class="u perm">152<small>R$ 1,47 mi</small></div><div onclick="irUnid(this)" class="u perm">153<small>R$ 1,40 mi</small></div><div onclick="irUnid(this)" class="u perm">154<small>R$ 1,39 mi</small></div></div><div class="and"><span>14º</span><div onclick="irUnid(this)" class="u disp">141<small>R$ 1,42 mi</small></div><div onclick="irUnid(this)" class="u perm">142<small>R$ 1,46 mi</small></div><div onclick="irUnid(this)" class="u disp">143<small>R$ 1,39 mi</small></div><div onclick="irUnid(this)" class="u disp">144<small>R$ 1,38 mi</small></div></div><div class="and"><span>13º</span><div onclick="irUnid(this)" class="u disp">131<small>R$ 1,41 mi</small></div><div onclick="irUnid(this)" class="u vend">132<small>R$ 1,42 mi</small></div><div onclick="irUnid(this)" class="u disp">133<small>R$ 1,37 mi</small></div><div onclick="irUnid(this)" class="u disp">134<small>R$ 1,37 mi</small></div></div><div class="and"><span>12º</span><div onclick="irUnid(this)" class="u perm">121<small>R$ 1,39 mi</small></div><div onclick="irUnid(this)" class="u vend">122<small>R$ 0,95 mi</small></div><div onclick="irUnid(this)" class="u perm">123<small>R$ 1,36 mi</small></div><div onclick="irUnid(this)" class="u disp">124<small>R$ 1,35 mi</small></div></div><div class="and"><span>11º</span><div onclick="irUnid(this)" class="u disp">111<small>R$ 1,38 mi</small></div><div onclick="irUnid(this)" class="u vend">112<small>R$ 0,90 mi</small></div><div onclick="irUnid(this)" class="u disp">113<small>R$ 1,35 mi</small></div><div onclick="irUnid(this)" class="u disp">114<small>R$ 1,34 mi</small></div></div><div class="and"><span>10º</span><div onclick="irUnid(this)" class="u disp">101<small>R$ 1,37 mi</small></div><div onclick="irUnid(this)" class="u scp">102<small>R$ 0,74 mi</small></div><div onclick="irUnid(this)" class="u scp">103<small>R$ 0,74 mi</small></div><div onclick="irUnid(this)" class="u disp">104<small>R$ 1,31 mi</small></div></div><div class="and"><span>9º</span><div onclick="irUnid(this)" class="u disp">91<small>R$ 1,35 mi</small></div><div onclick="irUnid(this)" class="u scp">92<small>R$ 0,74 mi</small></div><div onclick="irUnid(this)" class="u scp">93<small>R$ 0,74 mi</small></div><div onclick="irUnid(this)" class="u disp">94<small>R$ 1,30 mi</small></div></div><div class="and"><span>8º</span><div onclick="irUnid(this)" class="u disp">81<small>R$ 1,34 mi</small></div><div onclick="irUnid(this)" class="u scp">82<small>R$ 0,74 mi</small></div><div onclick="irUnid(this)" class="u scp">83<small>R$ 0,74 mi</small></div><div onclick="irUnid(this)" class="u disp">84<small>R$ 1,29 mi</small></div></div><div class="and"><span>7º</span><div onclick="irUnid(this)" class="u disp">71<small>R$ 1,33 mi</small></div><div onclick="irUnid(this)" class="u disp">72<small>R$ 1,35 mi</small></div><div onclick="irUnid(this)" class="u disp">73<small>R$ 1,29 mi</small></div><div onclick="irUnid(this)" class="u disp">74<small>R$ 1,27 mi</small></div></div><div class="and"><span>6º</span><div onclick="irUnid(this)" class="u disp">61<small>R$ 1,31 mi</small></div><div onclick="irUnid(this)" class="u scp">62<small>R$ 0,66 mi</small></div><div onclick="irUnid(this)" class="u disp">63<small>R$ 1,28 mi</small></div><div onclick="irUnid(this)" class="u disp">64<small>R$ 1,26 mi</small></div></div><div class="and"><span>5º</span><div onclick="irUnid(this)" class="u perm">51<small>R$ 1,30 mi</small></div><div onclick="irUnid(this)" class="u perm">52<small>R$ 1,33 mi</small></div><div onclick="irUnid(this)" class="u perm">53<small>R$ 1,27 mi</small></div><div onclick="irUnid(this)" class="u disp">54<small>R$ 1,25 mi</small></div></div><div class="and"><span>4º</span><div onclick="irUnid(this)" class="u perm">41<small>R$ 1,29 mi</small></div><div onclick="irUnid(this)" class="u vend">42<small>R$ 1,03 mi</small></div><div onclick="irUnid(this)" class="u perm">43<small>R$ 1,25 mi</small></div><div onclick="irUnid(this)" class="u vend">44<small>R$ 1,16 mi</small></div></div><div class="and"><span>3º</span><div onclick="irUnid(this)" class="u disp">31<small>R$ 1,27 mi</small></div><div onclick="irUnid(this)" class="u disp">32<small>R$ 1,30 mi</small></div><div onclick="irUnid(this)" class="u vend">33<small>R$ 1,09 mi</small></div><div onclick="irUnid(this)" class="u disp">34<small>R$ 1,22 mi</small></div></div><div class="and"><span>2º</span><div onclick="irUnid(this)" class="u vend">21<small>R$ 2,03 mi</small></div><div onclick="irUnid(this)" class="u disp">22<small>R$ 2,06 mi</small></div><div onclick="irUnid(this)" class="u disp">23<small>R$ 2,05 mi</small></div><div onclick="irUnid(this)" class="u disp">24<small>R$ 2,02 mi</small></div></div></div>
+<div class="leg"><span><i style="background:#fff;border:1px solid #e3e8ef"></i>Disponível 41</span><span><i style="background:#0a7d52"></i>Vendida 8</span><span><i style="background:#9a7bb8"></i>SCP 7</span><span><i style="background:#8f9bab"></i>Permuta 16</span><span><i style="background:#e09f3e"></i>Reservada 0</span></div></div>
+<div><div class="card"><div class="card-cab"><h2>Contrato · Fundo Alfa</h2><span class="nota">dívida com garantia</span></div>
+<div class="ct"><div><span>Limite</span><b>R$ 16,0 mi</b></div><div><span>Recebido</span><b>R$ 8,0 mi</b></div><div><span>Taxa</span><b>IPCA + 12%</b></div><div><span>Garantia</span><b>18 unid.</b></div></div>
+<div class="tl"><div class="ok"><b>Tranche 1</b>R$ 4,0 mi · jun/26</div><div class="ok"><b>Tranche 2</b>R$ 4,0 mi · set/26</div><div><b>Tranche 3</b>R$ 4,0 mi · jan/27</div><div><b>Tranche 4</b>R$ 4,0 mi · jun/27</div></div>
+<p class="nota" style="margin-top:10px">Juros pagos mês a mês sobre o saldo · quitação com os repasses e o caixa no fim · 0 de 18 unidades liberadas</p></div>
+<div class="card"><div class="card-cab"><h2>Recebimentos</h2></div>
+<div class="ct" style="grid-template-columns:repeat(2,1fr)"><div><span>A receber da carteira</span><b>R$ 5,8 mi</b></div><div><span>Em atraso</span><b>R$ 0</b></div><div><span>Próximos 3 meses</span><b>R$ 143 mil</b></div><div><span>Repasses na entrega</span><b>R$ 4,9 mi</b></div></div></div></div></div>
+<div class="card sem-pad"><div class="card-cab" style="padding:14px 18px 6px"><h2>Orçado × realizado × tendência</h2><span class="nota">realizado = Sienge até nov/26 · tendência = realizado + o que falta pelas premissas atuais</span></div>
+<table class="t"><thead><tr><th>Grupo</th><th class="n">Orçado (aprovado)</th><th class="n">Realizado</th><th>% realizado</th><th class="n">Tendência</th><th class="n">Desvio</th></tr></thead><tbody><tr><td><b>Terreno</b></td><td class="n">R$ 1.550.000</td><td class="n">R$ 1.347.995</td><td><span class="pb"><i style="width:95%"></i></span>95%</td><td class="n">R$ 1.420.000</td><td class="n dif pos">−R$ 130.000</td></tr><tr><td><b>Projetos</b></td><td class="n">R$ 620.000</td><td class="n">R$ 292.531</td><td><span class="pb"><i style="width:50%"></i></span>50%</td><td class="n">R$ 580.000</td><td class="n dif pos">−R$ 40.000</td></tr><tr><td><b>Legalização</b></td><td class="n">R$ 450.000</td><td class="n">R$ 323.275</td><td><span class="pb"><i style="width:69%"></i></span>69%</td><td class="n">R$ 470.000</td><td class="n dif neg">+R$ 20.000</td></tr><tr><td><b>Obra</b></td><td class="n">R$ 45.650.000</td><td class="n">R$ 158.001</td><td><span class="pb"><i style="width:0%"></i></span>0%</td><td class="n">R$ 45.650.000</td><td class="n dif pos">R$ 0</td></tr><tr><td><b>Comercial</b></td><td class="n">R$ 3.600.000</td><td class="n">R$ 3.204.907</td><td><span class="pb"><i style="width:81%"></i></span>81%</td><td class="n">R$ 3.950.000</td><td class="n dif neg">+R$ 350.000</td></tr><tr><td><b>Outras</b></td><td class="n">R$ 900.000</td><td class="n">R$ 635.044</td><td><span class="pb"><i style="width:60%"></i></span>60%</td><td class="n">R$ 1.050.000</td><td class="n dif neg">+R$ 150.000</td></tr></tbody></table></div>
+</div>
+<div class="aba" id="a-espelho"><div class="g2"><div class="card"><div class="card-cab"><h2>Espelho de vendas</h2><span class="nota">clique numa unidade</span></div><div class="esp" id="esp2"></div><div class="leg" id="leg2"></div></div><div class="card det" id="det"><h2>Selecione uma unidade</h2><p class="nota">Clique numa unidade do espelho para ver a venda e as parcelas, ou numa disponível para registrar uma venda.</p></div></div></div>
+<div class="aba" id="a-receb"></div>
+<div class="aba" id="a-fin"></div>
+<div class="aba" id="a-obra"></div>
+<div class="aba" id="a-realizado"></div>
+<div class="aba" id="a-orcado"></div>
+<div class="aba" id="a-cen"></div>
+</section><section id="vCont" class="view"></section><section id="vInv" class="view"></section><section id="vRel" class="view"></section></main><div id="mod" onclick="if(event.target==this)fecha()"></div>
+<script>
+const D={"u": [{"n": "112", "tip": "Apto Tipo", "m2": 73.47, "st": "VENDIDA", "tab": 1419359.71, "venda": 900000, "dt": "27/03/2026", "pg": [["2026-03", 900000]]}, {"n": "22", "tip": "Apto Garden", "m2": 116.57, "st": "DISPONÍVEL", "tab": 2063816.23, "venda": null, "dt": null, "pg": []}, {"n": "23", "tip": "Apto Garden", "m2": 120.56, "st": "DISPONÍVEL", "tab": 2049806.96, "venda": null, "dt": null, "pg": []}, {"n": "24", "tip": "Apto Garden", "m2": 120.56, "st": "DISPONÍVEL", "tab": 2021376.27, "venda": null, "dt": null, "pg": []}, {"n": "31", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1274122.9, "venda": null, "dt": null, "pg": []}, {"n": "32", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1300529.59, "venda": null, "dt": null, "pg": []}, {"n": "173", "tip": "Apto Tipo", "m2": 73.47, "st": "VENDIDA", "tab": 1425961.38, "venda": 1217738.89, "dt": "25/04/2026", "pg": [["2026-04", 120687.7], ["2026-07", 4353.377619047618], ["2026-08", 4353.377619047618], ["2026-09", 4353.377619047618], ["2026-10", 4353.377619047618], ["2026-11", 4353.377619047618], ["2026-12", 4353.377619047618], ["2027-01", 4353.377619047618], ["2027-02", 4353.377619047618], ["2027-03", 4353.377619047618], ["2027-04", 4353.377619047618], ["2027-05", 4353.377619047618], ["2027-06", 65300.66428571428], ["2027-07", 4353.377619047618], ["2027-08", 4353.377619047618], ["2027-09", 4353.377619047618], ["2027-10", 4353.377619047618], ["2027-11", 4353.377619047618], ["2027-12", 4353.377619047618], ["2028-01", 4353.377619047618], ["2028-02", 4353.377619047618], ["2028-03", 4353.377619047618], ["2028-04", 4353.377619047618], ["2028-05", 4353.377619047618], ["2028-06", 65300.66428571428], ["2028-07", 4353.377619047618], ["2028-08", 4353.377619047618], ["2028-09", 4353.377619047618], ["2028-10", 4353.377619047618], ["2028-11", 4353.377619047618], ["2028-12", 4353.377619047618], ["2029-01", 4353.377619047618], ["2029-02", 4353.377619047618], ["2029-03", 4353.377619047618], ["2029-04", 4353.377619047618], ["2029-05", 4353.377619047618], ["2029-06", 65300.66428571428], ["2029-07", 4353.377619047618], ["2029-08", 4353.377619047618], ["2029-09", 4353.377619047618], ["2029-10", 4353.377619047618], ["2029-11", 4353.377619047618], ["2029-12", 735720.8476190476]]}, {"n": "34", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1221309.51, "venda": null, "dt": null, "pg": []}, {"n": "41", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1287326.24, "venda": 1287326.24, "dt": null, "pg": []}, {"n": "122", "tip": "Apto Tipo", "m2": 73.47, "st": "VENDIDA", "tab": 1432563.05, "venda": 950000, "dt": "29/04/2026", "pg": [["2026-04", 350000], ["2026-07", 20000], ["2026-08", 20000], ["2026-09", 20000], ["2026-10", 20000], ["2026-11", 20000], ["2026-12", 20000], ["2027-01", 20000], ["2027-02", 20000], ["2027-03", 20000], ["2027-04", 20000], ["2027-05", 20000], ["2027-06", 20000], ["2027-07", 20000], ["2027-08", 20000], ["2027-09", 20000], ["2027-10", 20000], ["2027-11", 20000], ["2027-12", 20000], ["2028-01", 20000], ["2028-02", 20000], ["2028-03", 20000], ["2028-04", 20000], ["2028-05", 20000], ["2028-06", 20000], ["2028-07", 20000], ["2028-08", 20000], ["2028-09", 20000], ["2028-10", 20000], ["2028-11", 20000], ["2028-12", 20000]]}, {"n": "43", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1254317.88, "venda": 1254317.88, "dt": null, "pg": []}, {"n": "42", "tip": "Apto Tipo", "m2": 73.47, "st": "VENDIDA", "tab": 1313732.93, "venda": 1026272.97, "dt": "15/06/2026", "pg": [["2026-06", 140272.97], ["2026-07", 3666], ["2026-08", 3666], ["2026-09", 3666], ["2026-10", 3666], ["2026-11", 3666], ["2026-12", 3666], ["2027-01", 3666], ["2027-02", 3666], ["2027-03", 3666], ["2027-04", 3666], ["2027-05", 3666], ["2027-06", 38666], ["2027-07", 3666], ["2027-08", 3666], ["2027-09", 3666], ["2027-10", 3666], ["2027-11", 3666], ["2027-12", 3666], ["2028-01", 3666], ["2028-02", 3666], ["2028-03", 3666], ["2028-04", 3666], ["2028-05", 3666], ["2028-06", 3666], ["2028-07", 38666], ["2028-08", 3666], ["2028-09", 3666], ["2028-10", 3666], ["2028-11", 3666], ["2028-12", 3666], ["2029-01", 3666], ["2029-02", 3666], ["2029-03", 3666], ["2029-04", 3666], ["2029-05", 3666], ["2029-06", 38666], ["2029-07", 3666], ["2029-08", 3666], ["2029-09", 3666], ["2029-10", 3666], ["2029-11", 3666], ["2029-12", 630694]]}, {"n": "51", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1300529.59, "venda": 1300529.59, "dt": null, "pg": []}, {"n": "52", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1326936.29, "venda": 1326936.29, "dt": null, "pg": []}, {"n": "53", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1267521.22, "venda": 1267521.22, "dt": null, "pg": []}, {"n": "54", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1247716.21, "venda": null, "dt": null, "pg": []}, {"n": "61", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1313732.93, "venda": null, "dt": null, "pg": []}, {"n": "62", "tip": "Apto Tipo", "m2": 73.47, "st": "SCP", "tab": 1340139.63, "venda": 660000, "dt": "17/12/2024", "pg": []}, {"n": "63", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1280724.57, "venda": null, "dt": null, "pg": []}, {"n": "64", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1260919.55, "venda": null, "dt": null, "pg": []}, {"n": "71", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1326936.29, "venda": null, "dt": null, "pg": []}, {"n": "72", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1353342.97, "venda": null, "dt": null, "pg": []}, {"n": "73", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1293927.92, "venda": null, "dt": null, "pg": []}, {"n": "74", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1274122.9, "venda": null, "dt": null, "pg": []}, {"n": "81", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1340139.63, "venda": null, "dt": null, "pg": []}, {"n": "82", "tip": "Apto Tipo", "m2": 73.47, "st": "SCP", "tab": 1366546.32, "venda": 740000, "dt": "09/09/2025", "pg": []}, {"n": "83", "tip": "Apto Tipo", "m2": 73.47, "st": "SCP", "tab": 1307131.26, "venda": 740000, "dt": "09/09/2025", "pg": []}, {"n": "84", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1287326.24, "venda": null, "dt": null, "pg": []}, {"n": "91", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1353342.97, "venda": null, "dt": null, "pg": []}, {"n": "92", "tip": "Apto Tipo", "m2": 73.47, "st": "SCP", "tab": 1379749.66, "venda": 740000, "dt": "09/09/2025", "pg": []}, {"n": "93", "tip": "Apto Tipo", "m2": 73.47, "st": "SCP", "tab": 1320334.61, "venda": 740000, "dt": "09/09/2025", "pg": []}, {"n": "94", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1300529.59, "venda": null, "dt": null, "pg": []}, {"n": "101", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1366546.32, "venda": null, "dt": null, "pg": []}, {"n": "102", "tip": "Apto Tipo", "m2": 73.47, "st": "SCP", "tab": 1392953.01, "venda": 740000, "dt": "09/09/2025", "pg": []}, {"n": "103", "tip": "Apto Tipo", "m2": 73.47, "st": "SCP", "tab": 1333537.95, "venda": 740000, "dt": "09/09/2025", "pg": []}, {"n": "104", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1313732.93, "venda": null, "dt": null, "pg": []}, {"n": "111", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1379749.66, "venda": null, "dt": null, "pg": []}, {"n": "132", "tip": "Apto Tipo", "m2": 73.47, "st": "VENDIDA", "tab": 1445766.4, "venda": 1422341.03, "dt": "15/06/2026", "pg": [["2026-06", 836519.03], ["2026-07", 5000], ["2026-08", 5000], ["2026-09", 5000], ["2026-10", 5000], ["2026-11", 5000], ["2026-12", 5000], ["2027-01", 5000], ["2027-02", 5000], ["2027-03", 5000], ["2027-04", 5000], ["2027-05", 5000], ["2027-06", 140274], ["2027-07", 5000], ["2027-08", 5000], ["2027-09", 5000], ["2027-10", 5000], ["2027-11", 5000], ["2027-12", 5000], ["2028-01", 5000], ["2028-02", 5000], ["2028-03", 5000], ["2028-04", 5000], ["2028-05", 5000], ["2028-06", 140274], ["2028-07", 5000], ["2028-08", 5000], ["2028-09", 5000], ["2028-10", 5000], ["2028-11", 5000], ["2028-12", 5000], ["2029-01", 5000], ["2029-02", 5000], ["2029-03", 5000], ["2029-04", 5000], ["2029-05", 5000], ["2029-06", 140274]]}, {"n": "113", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1346741.3, "venda": null, "dt": null, "pg": []}, {"n": "114", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1340139.63, "venda": null, "dt": null, "pg": []}, {"n": "121", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1392953.01, "venda": 1392953.01, "dt": null, "pg": []}, {"n": "44", "tip": "Apto Tipo", "m2": 73.47, "st": "VENDIDA", "tab": 1234512.86, "venda": 1160522.52, "dt": "22/06/2026", "pg": [["2026-06", 830522.52], ["2029-12", 330000]]}, {"n": "123", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1359944.64, "venda": 1359944.64, "dt": null, "pg": []}, {"n": "124", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1353342.97, "venda": null, "dt": null, "pg": []}, {"n": "131", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1406156.35, "venda": null, "dt": null, "pg": []}, {"n": "33", "tip": "Apto Tipo", "m2": 73.47, "st": "VENDIDA", "tab": 1241114.53, "venda": 1089088.11, "dt": "25/06/2026", "pg": [["2026-06", 550000], ["2026-07", 2526.0299999999997], ["2026-08", 2526.0299999999997], ["2026-09", 2526.0299999999997], ["2026-10", 2526.0299999999997], ["2026-11", 2526.0299999999997], ["2026-12", 2526.0299999999997], ["2027-01", 2526.0299999999997], ["2027-02", 2526.0299999999997], ["2027-03", 2526.0299999999997], ["2027-04", 2526.0299999999997], ["2027-05", 37890.5], ["2027-06", 2526.0299999999997], ["2027-07", 2526.0299999999997], ["2027-08", 2526.0299999999997], ["2027-09", 2526.0299999999997], ["2027-10", 2526.0299999999997], ["2027-11", 2526.0299999999997], ["2027-12", 2526.0299999999997], ["2028-01", 2526.0299999999997], ["2028-02", 2526.0299999999997], ["2028-03", 2526.0299999999997], ["2028-04", 2526.0299999999997], ["2028-05", 37890.5], ["2028-06", 2526.0299999999997], ["2028-07", 2526.0299999999997], ["2028-08", 2526.0299999999997], ["2028-09", 2526.0299999999997], ["2028-10", 2526.0299999999997], ["2028-11", 2526.0299999999997], ["2028-12", 2526.0299999999997], ["2029-01", 2526.0299999999997], ["2029-02", 2526.0299999999997], ["2029-03", 2526.0299999999997], ["2029-04", 2526.0299999999997], ["2029-05", 37890.5], ["2029-06", 2526.0299999999997], ["2029-07", 2526.0299999999997], ["2029-08", 2526.0299999999997], ["2029-09", 2526.0299999999997], ["2029-10", 2526.0299999999997], ["2029-11", 2526.0299999999997], ["2029-12", 295773.45]]}, {"n": "133", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1373148, "venda": null, "dt": null, "pg": []}, {"n": "134", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1366546.32, "venda": null, "dt": null, "pg": []}, {"n": "141", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1419359.71, "venda": null, "dt": null, "pg": []}, {"n": "142", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1458969.74, "venda": 1458969.74, "dt": null, "pg": []}, {"n": "143", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1386351.34, "venda": null, "dt": null, "pg": []}, {"n": "144", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1379749.66, "venda": null, "dt": null, "pg": []}, {"n": "151", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1432563.05, "venda": null, "dt": null, "pg": []}, {"n": "152", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1472173.09, "venda": 1472173.09, "dt": null, "pg": []}, {"n": "153", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1399554.69, "venda": 1399554.69, "dt": null, "pg": []}, {"n": "154", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1392953.01, "venda": 1392953.01, "dt": null, "pg": []}, {"n": "161", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1445766.4, "venda": null, "dt": null, "pg": []}, {"n": "162", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1485376.43, "venda": null, "dt": null, "pg": []}, {"n": "163", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1412758.03, "venda": null, "dt": null, "pg": []}, {"n": "164", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1406156.35, "venda": null, "dt": null, "pg": []}, {"n": "171", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1458969.74, "venda": null, "dt": null, "pg": []}, {"n": "172", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1498579.79, "venda": 1498579.79, "dt": null, "pg": []}, {"n": "21", "tip": "Apto Garden", "m2": 116.57, "st": "VENDIDA", "tab": 2034949.33, "venda": 2034949.33, "dt": "09/10/2026", "pg": [["2026-10", 100000], ["2026-11", 12287.62], ["2026-12", 12287.62], ["2027-01", 47287.62], ["2027-02", 12287.62], ["2027-03", 12287.62], ["2027-04", 47287.62], ["2027-05", 12287.62], ["2027-06", 12287.62], ["2027-07", 47287.62], ["2027-08", 12287.62], ["2027-09", 12287.62], ["2027-10", 12287.62], ["2027-11", 12287.62], ["2027-12", 12287.62], ["2028-01", 12287.62], ["2028-02", 12287.62], ["2028-03", 12287.62], ["2028-04", 12287.62], ["2028-05", 12287.62], ["2028-06", 12287.62], ["2028-07", 12287.62], ["2028-08", 12287.62], ["2028-09", 12287.62], ["2028-10", 12287.62], ["2028-11", 12287.62], ["2028-12", 12287.62], ["2029-01", 12287.62], ["2029-02", 12287.62], ["2029-03", 12287.62], ["2029-04", 12287.62], ["2029-05", 12287.62], ["2029-06", 12287.62], ["2029-07", 12287.62], ["2029-08", 12287.62], ["2029-09", 115358.06], ["2029-10", 12287.62], ["2029-11", 12287.62], ["2029-12", 1272236.9500000002]]}, {"n": "174", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1419359.71, "venda": 1419359.71, "dt": null, "pg": []}, {"n": "181", "tip": "Apto Duplex", "m2": 134.94, "st": "DISPONÍVEL", "tab": 2899307.08, "venda": null, "dt": null, "pg": []}, {"n": "182", "tip": "Apto Duplex", "m2": 134.94, "st": "DISPONÍVEL", "tab": 3028484.13, "venda": null, "dt": null, "pg": []}, {"n": "183", "tip": "Apto Duplex", "m2": 134.94, "st": "DISPONÍVEL", "tab": 2870601.06, "venda": null, "dt": null, "pg": []}, {"n": "184", "tip": "Apto Duplex", "m2": 134.94, "st": "DISPONÍVEL", "tab": 2856248.06, "venda": null, "dt": null, "pg": []}, {"n": "201", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1472173.09, "venda": 1472173.09, "dt": null, "pg": []}, {"n": "202", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1511783.13, "venda": 1511783.13, "dt": null, "pg": []}, {"n": "203", "tip": "Apto Tipo", "m2": 73.47, "st": "PERMUTA", "tab": 1439164.72, "venda": 1439164.72, "dt": null, "pg": []}, {"n": "204", "tip": "Apto Tipo", "m2": 73.47, "st": "DISPONÍVEL", "tab": 1432563.05, "venda": null, "dt": null, "pg": []}], "mens": [{"m": "2024-11", "rec": 0, "Terreno": 0, "Projetos": 0, "Legalização": 0, "Obra": 0, "Comercial": 2000, "Outras": 200}, {"m": "2024-12", "rec": 0, "Terreno": 50800, "Projetos": 20119.61, "Legalização": 1783.88, "Obra": 0, "Comercial": 1420, "Outras": 1800}, {"m": "2025-01", "rec": 0, "Terreno": 6392.4, "Projetos": 20000, "Legalização": 103059.42, "Obra": 0, "Comercial": 1420, "Outras": 32479.53}, {"m": "2025-02", "rec": 0, "Terreno": 13127.98, "Projetos": 5000, "Legalização": 29.82, "Obra": 0, "Comercial": 1386, "Outras": 31277.75}, {"m": "2025-03", "rec": 0, "Terreno": 39999.93, "Projetos": 36208.25, "Legalização": 0, "Obra": 0, "Comercial": 0, "Outras": 68446.1}, {"m": "2025-04", "rec": 0, "Terreno": 223127.91, "Projetos": 15000, "Legalização": 3462.32, "Obra": 0, "Comercial": 849.95, "Outras": 8309.279999999999}, {"m": "2025-05", "rec": 0, "Terreno": 13127.92, "Projetos": 12610, "Legalização": 0, "Obra": 0, "Comercial": 0, "Outras": 3282.19}, {"m": "2025-06", "rec": 0, "Terreno": 36127.91, "Projetos": 5800, "Legalização": 0, "Obra": 40442.69, "Comercial": 0, "Outras": 3295.9700000000003}, {"m": "2025-07", "rec": 0, "Terreno": 13127.92, "Projetos": 5309.19, "Legalização": 0, "Obra": 9303.19, "Comercial": 44.48, "Outras": 25403.420000000002}, {"m": "2025-08", "rec": 0, "Terreno": 6392.4, "Projetos": 9200, "Legalização": 58.57, "Obra": 25547.62, "Comercial": 1457.99, "Outras": 10879.68}, {"m": "2025-09", "rec": 5100000, "Terreno": 765059.07, "Projetos": 84295.62, "Legalização": 21432.23, "Obra": 44839.97, "Comercial": 201250, "Outras": 47686.52}, {"m": "2025-10", "rec": 0, "Terreno": 55059.07, "Projetos": 12822, "Legalização": 2032.9600000000003, "Obra": 3917.76, "Comercial": 22434.510000000002, "Outras": 22214.84}, {"m": "2025-11", "rec": 0, "Terreno": 55059.07, "Projetos": 7000, "Legalização": 0, "Obra": 200, "Comercial": 19671.8, "Outras": 16442.4}, {"m": "2025-12", "rec": 0, "Terreno": 6392.4, "Projetos": 29104.8, "Legalização": 0, "Obra": 1000, "Comercial": 93848.71, "Outras": 17000}, {"m": "2026-01", "rec": 0, "Terreno": 6392.4, "Projetos": 17000, "Legalização": 0, "Obra": 4750, "Comercial": 95335.42333333334, "Outras": 13311.54}, {"m": "2026-02", "rec": 0, "Terreno": 6417.599999999999, "Projetos": 7282.66, "Legalização": 0, "Obra": 1800, "Comercial": 97558.27333333335, "Outras": 7692.379999999999}, {"m": "2026-03", "rec": 900000, "Terreno": 6556.2, "Projetos": 4000, "Legalização": 13441.07, "Obra": 0, "Comercial": 204318.15666666668, "Outras": 45964.900000000016}, {"m": "2026-04", "rec": 470687.7, "Terreno": 6405, "Projetos": 1779, "Legalização": 0, "Obra": 2700, "Comercial": 426681.7766666666, "Outras": 34077.88}, {"m": "2026-05", "rec": 0, "Terreno": 6405, "Projetos": 0, "Legalização": 146000, "Obra": 0, "Comercial": 362591.74, "Outras": 23771.5}, {"m": "2026-06", "rec": 2357314.52, "Terreno": 6405, "Projetos": 0, "Legalização": 0, "Obra": 0, "Comercial": 452276.74000000005, "Outras": 16107.14}, {"m": "2026-07", "rec": 35545.40761904762, "Terreno": 6405, "Projetos": 0, "Legalização": 10653.69, "Obra": 0, "Comercial": 388375.7366666667, "Outras": 29338.939999999995}, {"m": "2026-08", "rec": 35545.40761904762, "Terreno": 6405, "Projetos": 0, "Legalização": 10500, "Obra": 23500, "Comercial": 333439.58, "Outras": 22786.059999999998}, {"m": "2026-09", "rec": 35545.40761904762, "Terreno": 6405, "Projetos": 0, "Legalização": 0, "Obra": 0, "Comercial": 201230.4, "Outras": 143333.11}, {"m": "2026-10", "rec": 135545.40761904762, "Terreno": 6405, "Projetos": 0, "Legalização": 10821.3, "Obra": 0, "Comercial": 289315.6266666667, "Outras": 9942.93}, {"m": "2026-11", "rec": 47833.02761904762, "Terreno": 0, "Projetos": 0, "Legalização": 0, "Obra": 0, "Comercial": 8000, "Outras": 0}], "pls": {"nome": "Oak by Hype", "contrato": "Apoio à Produção PJ", "inicio": "2025-11", "prazo": 36, "e": [{"cod": "1", "d": "Serviços preliminares gerais", "s": [{"cod": "1.1", "d": "Projetos, orç., licenças e inst. canteiro", "i": [["Limpeza de Terreno", 65491.75, 1, "", [12]], ["Tapumes, Fechamentos e Placas", 65491.75, 1, "", [12]], ["Levantamento Topográfico", 65491.75, 1, "", [12]], ["Projetos", 65491.75, 1, "", [12]], ["Sondagem e Ensaios de solo", 65491.75, 1, "", [12]], ["Laudos/Licenciamento Ambiental", 65491.75, 1, "", [12]], ["Orçamento", 65491.75, null, "", []]]}, {"cod": "1.2", "d": "Transp., controles tecnol., epi, adm. local", "i": [["Transportes máquinas e equipamentos", 121685.29, 10, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]], ["Controle tecnológico", 121685.29, 10, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]], ["Equipamentos de proteção coletivos", 121685.29, 10, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]], ["Administração local", 365055.87, 30, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0]]]}]}, {"cod": "2", "d": "Fundações e contenções", "s": [{"cod": "2.1", "d": "Fundações", "i": [["Locação de obra", 67917.37, 1, "", [12]], ["Estacas corpo da torre - Execução de estacas diam. 60cm - corpo da torre - perfuração/escavação/armação/concretagem", 67917.37, 1, "", [12]], ["Estacas corpo da torre - Execução de estacas diam. 35cm - periferia garagem - perfuração/escavação/armação/concretagem", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio - Execução de Lastro em Concreto Magro", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio - Fôrmas para blocos, baldrames", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio - Armaduras para  blocos, baldrames", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio - Concreto para  blocos, baldrames", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio -  Execução de Lastro em Concreto Magro", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio -  Fôrmas para blocos, baldrames", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio - Armaduras para  blocos, baldrames", 67917.37, 1, "", [12]], ["Blocos/Vigas Baldrame - corpo do prédio - Concreto para  blocos, baldrames", 67917.37, 1, "", [12]], ["Região - reservatório inferior enterrado (maior) - Fôrmas para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - reservatório inferior enterrado (maior) - Armaduras para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - reservatório inferior enterrado (maior) - Concreto para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - poço de recalque - Fôrmas para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - poço de recalque - Armaduras para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - poço de recalque - Concreto para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - reservatório de retenção - Fôrmas para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - reservatório de retenção - Armaduras para Reservatórios enterrados", 67917.37, 1, "", [12]], ["Região - reservatório de retenção - Concreto para Reservatórios enterrados", 67917.37, 1, "", [12]]]}, {"cod": "2.2", "d": "Contenção", "i": [["Cortina de estacas - Execução de estacas diam. 35cm -  muros de arrimo  - perfuração/escavação/armação/concretagem", 178283.1, 1, "", [12]], ["Cortina de estacas - Brocas para muros de arrimo e muro de divisa de vizinhos (30cm) - perfuração/escavação/armação/concretagem", 178283.1, 1, "", [12]], ["Viga de Coroamento - Região - fundos contenção (aterro com h=1,80m) - Fôrmas das vigas de coroamento e estroncas", 38203.52, 1, "", [12]], ["Viga de Coroamento - Região - fundos contenção (aterro com h=1,80m) - Armaduras das vigas de coroamento e estroncas", 38203.52, 1, "", [12]], ["Viga de Coroamento - Região - fundos contenção (aterro com h=1,80m) - Concreto das vigas de coroamento e estroncas", 76407.04, 1, "", [12]]]}]}, {"cod": "3", "d": "Supraestrura", "s": [{"cod": "3.1", "d": "Concreto armado", "i": [["Concreto Armado - piso térreo", 385894.16, 5, "Pav", [12, 12, 12, 12, 0]], ["Concreto armado - Piso 1º pavimento e pilares térreo", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso 2º pavimento e pilares 1º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso 3º pavimento e pilares 2º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso 4º pavimento e pilares 3º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso 5º pavimento e pilares 4º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso 6º pavimento e pilares 5º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso 7º pavimento e pilares 6º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso 8º pavimento e pilares 7º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Piso rooftop/piscina e pilares 8º pavimento", 385894.16, 1, "Pav", [12]], ["Concreto armado - Barrilete e cobertura rooftop", 385894.16, 1, "Pav", [12]]]}]}, {"cod": "4", "d": "Paredes e painéis", "s": [{"cod": "4.1", "d": "Alvenaria/fechamentos", "i": [["Bloco cerâmico de vedação - Térreo", 105187.03, 4, "", [13, 0, 0, 0]], ["Bloco cerâmico de vedação - 1° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - 2° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - 3° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - 4° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - 5° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - 6° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - 7° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - 8° pavimento", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - Rooftop / Piscina", 105187.03, 4, "", [12, 12, 13, 0]], ["Bloco cerâmico de vedação - Barrilete", 105187.03, 1, "", [12]], ["Bloco cerâmico de vedação - Reservatório superior", 105187.03, 1, "", [12]], ["Encunhamento - Térreo", 11687.45, 10, "", [12, 12, 12, 12, 12, 0, 0, 0, 0, 0]], ["Encunhamento - 1° pavimento", 11687.45, 1, "", [12]], ["Encunhamento - 2° pavimento", 11687.45, 1, "", [12]], ["Encunhamento - 3° pavimento", 11687.45, 1, "", [12]], ["Encunhamento - 4° pavimento", 11687.45, 1, "", [12]], ["Encunhamento - 5° pavimento", 11687.45, 1, "", [12]], ["Encunhamento - 6° pavimento", 11687.45, 1, "", [12]], ["Encunhamento - 7° pavimento", 11687.45, 1, "", [13]], ["Encunhamento - 8° pavimento", 11687.45, 1, "", [0]], ["Encunhamento -  Rooftop / Piscina", 11687.45, 1, "", [0]], ["Encunhamento - Barrilete", 11687.45, 1, "", [0]], ["Encunhamento - Reservatório Superior", 11687.45, 1, "", [0]], ["Drywall - Instalação de guias e montantes - Térreo", 13357.08, 1, "", [0]], ["Drywall - Instalação de guias e montantes -1° pavimento", 13357.08, 1, "", [12]], ["Drywall - Instalação de guias e montantes - 2° pavimento", 13357.08, 1, "", [12]], ["Drywall - Instalação de guias e montantes - 3° pavimento", 13357.08, 1, "", [12]], ["Drywall - Instalação de guias e montantes - 4° pavimento", 13357.08, 1, "", [12]], ["Drywall - Instalação de guias e montantes - 5° pavimento", 13357.08, 1, "", [12]], ["Drywall - Instalação de guias e montantes - 6° pavimento", 13357.08, 1, "", [12]], ["Drywall - Instalação de guias e montantes - 7° pavimento", 13357.08, 1, "", [13]], ["Drywall - Instalação de guias e montantes - 8° pavimento", 13357.08, 1, "", [0]], ["Drywall - Fechamento em placas e tratamento de juntas - Térreo", 31166.53, 1, "", [0]], ["Drywall - Fechamento em placas e tratamento de juntas - 1° pavimento", 31166.53, 1, "", [12]], ["Drywall - Fechamento em placas e tratamento de juntas - 2° pavimento", 31166.53, 1, "", [12]], ["Drywall - Fechamento em placas e tratamento de juntas - 3° pavimento", 31166.53, 1, "", [12]], ["Drywall - Fechamento em placas e tratamento de juntas - 4° pavimento", 31166.53, 1, "", [12]], ["Drywall - Fechamento em placas e tratamento de juntas - 5° pavimento", 31166.53, 4, "", [12, 12, 13, 0]], ["Drywall - Fechamento em placas e tratamento de juntas - 6° pavimento", 31166.53, 1, "", [0]], ["Drywall - Fechamento em placas e tratamento de juntas - 7° pavimento", 31166.53, 1, "", [0]], ["Drywall - Fechamento em placas e tratamento de juntas - 8° pavimento", 31166.53, 1, "", [0]], ["Vedações em Alvenaria com Blocos Cerâmicos - Muro Lateral Direita", 50089.06, 1, "", [0]], ["Vedações em Alvenaria com Blocos Cerâmicos - Muro Fundo", 50089.06, 1, "", [0]], ["Vedações em Alvenaria com Blocos Cerâmicos - Muro Lateral Esquerda", 50089.06, 1, "", [0]], ["Vedações em Alvenaria com Blocos Cerâmicos - Muro Frontal", 50089.06, 1, "", [0]]]}, {"cod": "4.2", "d": "Esquadrias metálicas", "i": [["Contramarcos Térreo", 6112.56, 1, "", [0]], ["Contramarcos 1º", 6112.56, 1, "", [12]], ["Contramarcos 2º", 6112.56, 1, "", [12]], ["Contramarcos 3º", 6112.56, 1, "", [12]], ["Contramarcos 4º", 6112.56, 1, "", [12]], ["Contramarcos 5º", 6112.56, 1, "", [12]], ["Contramarcos 6º", 6112.56, 1, "", [12]], ["Contramarcos 7º", 6112.56, 1, "", [12]], ["Contramarcos 8º", 6112.56, 1, "", [13]], ["Contramarcos Rooftop / Piscina", 6112.56, 1, "", [0]], ["Instalação de Janelas - Térreo", 14262.65, 1, "", [0]], ["Instalação de Janelas - 1º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - 2º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - 3º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - 4º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - 5º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - 6º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - 7º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - 8º pavimento", 14262.65, 1, "", [0]], ["Instalação de Janelas - Rooftop", 14262.65, 1, "", [0]]]}, {"cod": "4.3", "d": "Esquadrias de madeira", "i": [["Caixilho - Térreo", 2377.11, 1, "", [0]], ["Caixilho - 1° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 2° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 3° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 4° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 5° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 6° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 7° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 8° pavimento", 2377.11, 1, "", [0]], ["Caixilho - 9° pavimento", 2377.11, 1, "", [0]], ["Folhas das portas - Térreo", 4075.04, 1, "", [0]], ["Folhas das portas - 1° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - 2° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - 3° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - 4° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - 5° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - 6° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - 7° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - 8° pavimento", 4075.04, 1, "", [0]], ["Folhas das portas - Rooftop", 4075.04, 1, "", [0]], ["Vistas das portas - Térreo", 339.59, 1, "", [0]], ["Vistas das portas - 1º pavimento", 339.59, 9, "", [0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Vistas das portas - 2º pavimento", 339.59, null, "", []], ["Vistas das portas - 3º pavimento", 339.59, null, "", []], ["Vistas das portas - 4º pavimento", 339.59, null, "", []], ["Vistas das portas - 5º pavimento", 339.59, null, "", []], ["Vistas das portas - 6º pavimento", 339.59, null, "", []], ["Vistas das portas - 7º pavimento", 339.59, null, "", []], ["Vistas das portas - 8º pavimento", 339.59, null, "", []], ["Vistas das portas - Rooftop", 339.59, null, "", []]]}, {"cod": "4.4", "d": "Vidros / esquadrias especiais", "i": [["PCF - Caixilho - Térreo", 2716.69, 1, "", [0]], ["PCF - Caixilho - 1º  pavimento", 2716.69, 2, "", [12, 13]], ["PCF - Caixilho - 2º  pavimento", 2716.69, 2, "", [12, 13]], ["PCF - Caixilho - 3º  pavimento", 2716.69, 2, "", [12, 13]], ["PCF - Caixilho - 4º  pavimento", 2716.69, 2, "", [12, 13]], ["PCF - Caixilho - 5º  pavimento", 2716.69, 2, "", [12, 13]], ["PCF - Caixilho - 6º  pavimento", 2716.69, 2, "", [12, 13]], ["PCF - Caixilho - 7º  pavimento", 2716.69, 2, "", [0, 13]], ["PCF - Caixilho - 8º  pavimento", 2716.69, 2, "", [0, 0]], ["PCF - Caixilho -  Rooftop", 2716.69, 2, "", [0, 0]], ["PCF - Folhas das portas - Térreo", 4075.04, 1, "", [0]], ["PCF - Folhas das portas - 1° pavimento", 4075.04, 9, "", [0, 0, 0, 0, 0, 0, 0, 0, 0]], ["PCF - Folhas das portas - 2° pavimento", 4075.04, null, "", []], ["PCF - Folhas das portas - 3° pavimento", 4075.04, null, "", []], ["PCF - Folhas das portas - 4° pavimento", 4075.04, null, "", []], ["PCF - Folhas das portas - 5° pavimento", 4075.04, null, "", []], ["PCF - Folhas das portas - 6° pavimento", 4075.04, null, "", []], ["PCF - Folhas das portas - 7° pavimento", 4075.04, null, "", []], ["PCF - Folhas das portas - 8° pavimento", 4075.04, null, "", []], ["PCF - Folhas das portas - Rooftop", 4075.04, null, "", []]]}]}, {"cod": "5", "d": "Coberturas e proteções", "s": [{"cod": "5.2", "d": "Impermeabilizações", "i": [["Impermeabilizações - Sacada - 1º pavimento", 424.48, 1, "", [12]], ["Impermeabilizações - Sacada - 2º pavimento", 424.48, 1, "", [12]], ["Impermeabilizações - Sacada - 3º pavimento", 424.48, 1, "", [13]], ["Impermeabilizações - Sacada - 4º pavimento", 424.48, 1, "", [13]], ["Impermeabilizações - Sacada - 5º pavimento", 424.48, 1, "", [13]], ["Impermeabilizações - Sacada - 6º pavimento", 424.48, 1, "", [0]], ["Impermeabilizações - Sacada - 7º pavimento", 424.48, 1, "", [0]], ["Impermeabilizações - Sacada - 8º pavimento", 424.48, 1, "", [0]], ["Impermeabilizações - AS e Cozinha - Térreo", 565.98, 1, "", [0]], ["Impermeabilizações - AS e Cozinha - 1º pavimento", 565.98, 1, "", [12]], ["Impermeabilizações - AS e Cozinha - 2º pavimento", 565.98, 1, "", [12]], ["Impermeabilizações - AS e Cozinha - 3º pavimento", 565.98, 1, "", [12]], ["Impermeabilizações - AS e Cozinha - 4º pavimento", 565.98, 1, "", [13]], ["Impermeabilizações - AS e Cozinha - 5º pavimento", 565.98, 1, "", [13]], ["Impermeabilizações - AS e Cozinha - 6º pavimento", 565.98, 1, "", [0]], ["Impermeabilizações - AS e Cozinha - 7º pavimento", 565.98, 1, "", [0]], ["Impermeabilizações - AS e Cozinha - 8º pavimento", 565.98, 1, "", [0]], ["Impermeabilizações - WC - Térreo", 565.98, 1, "", [0]], ["Impermeabilizações - WC - 1º pavimento", 565.98, 1, "", [12]], ["Impermeabilizações - WC - 2º pavimento", 565.98, 1, "", [12]], ["Impermeabilizações - WC - 3º pavimento", 565.98, 1, "", [12]], ["Impermeabilizações - WC - 4º pavimento", 565.98, 1, "", [13]], ["Impermeabilizações - WC - 5º pavimento", 565.98, 1, "", [13]], ["Impermeabilizações - WC - 6º pavimento", 565.98, 1, "", [0]], ["Impermeabilizações - WC - 7º pavimento", 565.98, 1, "", [0]], ["Impermeabilizações - WC - 8º pavimento", 565.98, 1, "", [0]], ["Impermeabilizações - Ático com manta - Preparação para manta (regularização)", 3395.87, 5, "", [12, 12, 12, 12, 0]], ["Impermeabilizações - Ático com manta - Aplicação de manta e proteção mecânica", 3395.87, 5, "", [12, 12, 12, 12, 0]], ["Impermeabilização de blocos, baldrames, muros de arrimos e poço elevador, cortina e etc", 3395.87, 1, "", [12]], ["Impermeabilização reservatórios enterrados", 3395.87, 1, "", [12]], ["Impermeabilização piscina", 3395.87, 1, "", [0]], ["Impermeabilização pingadeiras, floreiras e abas", 3395.87, 1, "", [12]]]}]}, {"cod": "6", "d": "Revestimentos", "s": [{"cod": "6.1", "d": "Revestimentos internos", "i": [["Chapisco (gesso,liso) - Térreo", 8489.67, 1, "pav", [0]], ["Chapisco (gesso,liso) - 1º pavimento", 8489.67, 1, "pav", [12]], ["Chapisco (gesso,liso) - 2º pavimento", 8489.67, 1, "pav", [12]], ["Chapisco (gesso,liso) - 3º pavimento", 8489.67, 1, "pav", [12]], ["Chapisco (gesso,liso) - 4º pavimento", 8489.67, 1, "pav", [12]], ["Chapisco (gesso,liso) - 5º pavimento", 8489.67, 1, "pav", [12]], ["Chapisco (gesso,liso) - 6º pavimento", 8489.67, 1, "pav", [13]], ["Chapisco (gesso,liso) - 7º pavimento", 8489.67, 6, "pav", [13, 13, 0, 0, 0, 0]], ["Chapisco (gesso,liso) - 8º pavimento", 8489.67, 1, "pav", [0]], ["Chapisco (gesso,liso) - Rooftop / Piscina", 8489.67, 1, "pav", [0]], ["Chapisco (gesso,liso) - Barrilete", 8489.67, 1, "pav", [0]], ["Chapisco (gesso,liso) - Reservatório Superior", 8489.67, 1, "pav", [0]], ["Emboço - monocamada (áreas úmidas) - Térreo", 21224.18, 1, "pav", [0]], ["Emboço - monocamada (áreas úmidas) - 1º pavimento", 21224.18, 1, "pav", [12]], ["Emboço - monocamada (áreas úmidas) - 2º pavimento", 21224.18, 1, "pav", [12]], ["Emboço - monocamada (áreas úmidas) - 3º pavimento", 21224.18, 1, "pav", [12]], ["Emboço - monocamada (áreas úmidas) - 4º pavimento", 21224.18, 1, "pav", [12]], ["Emboço - monocamada (áreas úmidas) - 5º pavimento", 21224.18, 1, "pav", [12]], ["Emboço - monocamada (áreas úmidas) - 6º pavimento", 21224.18, 1, "pav", [12]], ["Emboço - monocamada (áreas úmidas) - 7º pavimento", 21224.18, 1, "pav", [12]], ["Emboço - monocamada (áreas úmidas) - 8º pavimento", 21224.18, 1, "pav", [0]], ["Emboço - monocamada (áreas úmidas) - Rooftop / Piscina", 21224.18, 1, "pav", [0]], ["Emboço - monocamada (áreas úmidas) - Barrilete", 21224.18, 1, "pav", [0]], ["Emboço - monocamada (áreas úmidas) - Reservatório Superior", 21224.18, 1, "pav", [0]], ["Gesso liso - paredes e teto áreas secas - 1º pavimento", 31836.27, 1, "pav", [12]], ["Gesso liso - paredes e teto áreas secas - 2º pavimento", 31836.27, 1, "pav", [12]], ["Gesso liso - paredes e teto áreas secas - 3º pavimento", 31836.27, 1, "pav", [12]], ["Gesso liso - paredes e teto áreas secas - 4º pavimento", 31836.27, 5, "pav", [12, 13, 13, 13, 13]], ["Gesso liso - paredes e teto áreas secas - 5º pavimento", 31836.27, 1, "pav", [13]], ["Gesso liso - paredes e teto áreas secas - 6º pavimento", 31836.27, 1, "pav", [0]], ["Gesso liso - paredes e teto áreas secas - 7º pavimento", 31836.27, 1, "pav", [0]], ["Gesso liso - paredes e teto áreas secas - 8º pavimento", 31836.27, 1, "pav", [0]], ["Gesso liso - escadaria - 1º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - 2º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - 3º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - 4º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - 5º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - 6º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - 7º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - 8º pavimento ao  Rooftop", 22639.12, 1, "pav", [0]], ["Gesso liso - escadaria - Rooftop", 22639.12, 1, "pav", [0]]]}, {"cod": "6.2", "d": "Azulejos/porcelanatos", "i": [["Revestimentos internos - parede - áreas frias - Térreo", 24450.25, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - 1º pavimento", 24450.25, 1, "pav", [13]], ["Revestimentos internos - parede - áreas frias - 2º pavimento", 24450.25, 1, "pav", [13]], ["Revestimentos internos - parede - áreas frias - 3º pavimento", 24450.25, 2, "pav", [13, 0]], ["Revestimentos internos - parede - áreas frias - 4º pavimento", 24450.25, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - 5º pavimento", 24450.25, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - 6º pavimento", 24450.25, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - 7º pavimento", 24450.25, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - 8º pavimento", 24450.25, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - Rooftop / Piscina", 24450.25, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - Térreo", 6112.56, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 1º pavimento", 6112.56, 1, "pav", [13]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 2º pavimento", 6112.56, 1, "pav", [13]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 3º pavimento", 6112.56, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 4º pavimento", 6112.56, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 5º pavimento", 6112.56, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 6º pavimento", 6112.56, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 7º pavimento", 6112.56, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - 8º pavimento", 6112.56, 1, "pav", [0]], ["Revestimentos internos - parede - áreas frias - rejuntamento - Rooftop / Piscina", 6112.56, 1, "pav", [0]]]}, {"cod": "6.3", "d": "Forros", "i": [["Forro rebaixado - apartamento + hall - Térreo", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 1º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 2º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 3º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 4º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 5º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 6º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 7º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - 8º pavimento", 16809.55, 1, "pav", [0]], ["Forro rebaixado - apartamento + hall - Rooftop", 16809.55, 1, "pav", [0]], ["Forro rebaixado - sacada - 1º pavimento", 3820.35, 1, "pav", [0]], ["Forro rebaixado - sacada - 2º pavimento", 3820.35, 1, "pav", [0]], ["Forro rebaixado - sacada - 3º pavimento", 3820.35, 1, "pav", [0]], ["Forro rebaixado - sacada - 4º pavimento", 3820.35, 1, "pav", [0]], ["Forro rebaixado - sacada - 5º pavimento", 3820.35, 1, "pav", [0]], ["Forro rebaixado - sacada - 6º pavimento", 3820.35, 1, "pav", [0]], ["Forro rebaixado - sacada - 7º pavimento", 3820.35, 1, "pav", [0]], ["Forro rebaixado - sacada - 8º pavimento", 3820.35, 1, "pav", [0]], ["Forro em gesso liso - Térreo", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 1º pavimento ao rooftop", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 2º pavimento", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 3º pavimento", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 4º pavimento", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 5º pavimento", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 6º pavimento", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 7º pavimento", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - 8º pavimento", 10696.99, 1, "pav", [0]], ["Forro em gesso liso - Rooftop", 10696.99, 1, "pav", [0]]]}, {"cod": "6.4", "d": "Pinturas", "i": [["Massa corrida e lixamento apartamento  - Térreo", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 1º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 2º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 3º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 4º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 5º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 6º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 7º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - 8º pavimento", 18337.69, 1, "pav", [0]], ["Massa corrida e lixamento apartamento  - Rooftop", 18337.69, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - Térreo", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 1º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 2º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 3º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 4º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 5º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 6º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 7º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - 8º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 1ª demão apartamento - Rooftop", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - Térreo", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 1º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 2º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 3º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 4º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 5º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 6º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 7º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - 8º pavimento", 9168.85, 1, "pav", [0]], ["Tinta  - 2ª demão apartamento - Rooftop", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - Térreo", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 1º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 2º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 3º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 4º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 5º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 6º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 7º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - 8º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - escadaria - Rooftop", 9168.85, 1, "pav", [0]], ["2ª demão - escadaria - Térreo", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 1º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 2º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 3º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 4º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 5º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 6º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 7º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - 8º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - escadaria - Rooftop", 3056.28, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - Térreo", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 1º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 2º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 3º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 4º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 5º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 6º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 7º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - 8º pavimento", 9168.85, 1, "pav", [0]], ["Massa corrida,  lixamento e 1ª demão - hall - Rooftop", 9168.85, 1, "pav", [0]], ["2ª demão - hall", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 1º pavimento ao rooftop", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 2º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 3º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 4º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 5º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 6º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 7º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - hall - 8º pavimento", 3056.28, 1, "pav", [0]], ["2ª demão - hall - Rooftop", 3056.28, 1, "pav", [0]]]}, {"cod": "6.5", "d": "Revestimentos especiais/fachadas", "i": [["Chapisco", 88292.58, 12, "", [13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Emboço - monocamada", 339586.86, 12, "", [13, 13, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Pintura - Selador", 42108.77, 12, "", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Pintura - Textura", 168435.08, 12, "", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Emboço - monocamada - Externa (muros divisórios e garagem) - Regularização do pilotis", 5093.8, 1, "", [0]], ["Emboço - monocamada - Externa (muros divisórios e garagem) - Emboço muros externos (muro externo)", 5093.8, 1, "", [0]], ["Emboço - monocamada - Externa (muros divisórios e garagem) - Textura - Externa (muros divisórios e garagem) (vincular no térreo externo)", 10187.61, 1, "", [0]], ["Instalação de pingadeiras (junto à esquadria)", 20375.21, 1, "", [0]]]}]}, {"cod": "7", "d": "Pavimentações", "s": [{"cod": "7.2", "d": "Cerâmica", "i": [["Revestimentos internos - pisos e rodapés - 1º pavimento", 16979.34, 1, "pav", [13]], ["Revestimentos internos - pisos e rodapés - 2º pavimento", 16979.34, 1, "pav", [13]], ["Revestimentos internos - pisos e rodapés - 3º pavimento", 16979.34, 2, "pav", [13, 0]], ["Revestimentos internos - pisos e rodapés - 4º pavimento", 16979.34, 1, "pav", [0]], ["Revestimentos internos - pisos e rodapés - 5º pavimento", 16979.34, 1, "pav", [0]], ["Revestimentos internos - pisos e rodapés - 6º pavimento", 16979.34, 1, "pav", [0]], ["Revestimentos internos - pisos e rodapés - 7º pavimento", 16979.34, 1, "pav", [0]], ["Revestimentos internos - pisos e rodapés - 8º pavimento", 16979.34, 1, "pav", [0]], ["Rejuntamento - pisos e rodapés - 1º pavimento", 1697.93, 1, "pav", [13]], ["Rejuntamento - pisos e rodapés - 2º pavimento", 1697.93, 1, "pav", [13]], ["Rejuntamento - pisos e rodapés - 3º pavimento", 1697.93, 2, "pav", [13, 0]], ["Rejuntamento - pisos e rodapés - 4º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento - pisos e rodapés - 5º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento - pisos e rodapés - 6º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento - pisos e rodapés - 7º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento - pisos e rodapés - 8º pavimento", 1697.93, 1, "pav", [0]], ["Revestimento piso - sacada - 1º pavimento", 6791.74, 1, "pav", [13]], ["Revestimento piso - sacada - 2º pavimento", 6791.74, 1, "pav", [13]], ["Revestimento piso - sacada - 3º pavimento", 6791.74, 2, "pav", [13, 0]], ["Revestimento piso - sacada - 4º pavimento", 6791.74, 1, "pav", [0]], ["Revestimento piso - sacada - 5º pavimento", 6791.74, 1, "pav", [0]], ["Revestimento piso - sacada - 6º pavimento", 6791.74, 1, "pav", [0]], ["Revestimento piso - sacada - 7º pavimento", 6791.74, 1, "pav", [0]], ["Revestimento piso - sacada - 8º pavimento", 6791.74, 1, "pav", [0]], ["Rejuntamento sacada - 1º pavimento", 1697.93, 1, "pav", [13]], ["Rejuntamento sacada - 2º pavimento", 1697.93, 1, "pav", [13]], ["Rejuntamento sacada - 3º pavimento", 1697.93, 2, "pav", [13, 0]], ["Rejuntamento sacada - 4º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento sacada - 5º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento sacada - 6º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento sacada - 7º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento sacada - 8º pavimento", 1697.93, 1, "pav", [0]], ["Piso cerâmico hall - 1º pavimento", 5093.8, 1, "pav", [13]], ["Piso cerâmico hall - 2º pavimento", 5093.8, 1, "pav", [13]], ["Piso cerâmico hall - 3º pavimento", 5093.8, 2, "pav", [13, 0]], ["Piso cerâmico hall - 4º pavimento", 5093.8, 1, "pav", [0]], ["Piso cerâmico hall - 5º pavimento", 5093.8, 1, "pav", [0]], ["Piso cerâmico hall - 6º pavimento", 5093.8, 1, "pav", [0]], ["Piso cerâmico hall - 7º pavimento", 5093.8, 1, "pav", [0]], ["Piso cerâmico hall - 8º pavimento", 5093.8, 1, "pav", [0]], ["Rejuntamento hall - 1º pavimento", 1697.93, 1, "pav", [13]], ["Rejuntamento hall - 2º pavimento", 1697.93, 1, "pav", [13]], ["Rejuntamento hall - 3º pavimento", 1697.93, 2, "pav", [13, 0]], ["Rejuntamento hall - 4º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento hall - 5º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento hall - 6º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento hall - 7º pavimento", 1697.93, 1, "pav", [0]], ["Rejuntamento hall - 8º pavimento", 1697.93, 1, "pav", [0]], ["Pintura piso escadaria", 54333.9, 9, "pav", [0, 0, 0, 0, 0, 0, 0, 0, 0]]]}, {"cod": "7.4", "d": "Cimentado", "i": [["Contrapiso escadaria - 1º pavimento", 7546.37, 1, "pav", [12]], ["Contrapiso escadaria - 2º pavimento", 7546.37, 1, "pav", [12]], ["Contrapiso escadaria - 3º pavimento", 7546.37, 1, "pav", [12]], ["Contrapiso escadaria - 4º pavimento", 7546.37, 1, "pav", [12]], ["Contrapiso escadaria - 5º pavimento", 7546.37, 1, "pav", [12]], ["Contrapiso escadaria - 6º pavimento", 7546.37, 1, "pav", [12]], ["Contrapiso escadaria - 7º pavimento", 7546.37, 1, "pav", [13]], ["Contrapiso escadaria - 8º pavimento", 7546.37, 1, "pav", [13]], ["Contrapiso escadaria - Rooftop", 7546.37, 1, "pav", [0]], ["Contrapiso - 1º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - 2º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - 3º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - 4º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - 5º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - 6º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - 7º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - 8º pavimento", 30185.5, 1, "pav", [12]], ["Contrapiso - Rooftop", 30185.5, 1, "pav", [0]]]}, {"cod": "7.5", "d": "Rodapés, soleiras e peitoris", "i": [["Revestimentos internos - soleiras - 1º pavimento", 1509.27, 1, "pav", [13]], ["Revestimentos internos - soleiras - 2º pavimento", 1509.27, 1, "pav", [13]], ["Revestimentos internos - soleiras - 3º pavimento", 1509.27, 2, "pav", [13, 0]], ["Revestimentos internos - soleiras - 4º pavimento", 1509.27, 1, "pav", [0]], ["Revestimentos internos - soleiras - 5º pavimento", 1509.27, 1, "pav", [0]], ["Revestimentos internos - soleiras - 6º pavimento", 1509.27, 1, "pav", [0]], ["Revestimentos internos - soleiras - 7º pavimento", 1509.27, 1, "pav", [0]], ["Revestimentos internos - soleiras - 8º pavimento", 1509.27, 1, "pav", [0]], ["Revestimentos internos - soleiras - Rooftop", 1509.27, 1, "pav", [0]]]}]}, {"cod": "8", "d": "Instalações e aparelhos", "s": [{"cod": "8.1", "d": "Elétricas/telefonicas", "i": [["Tubulação e caixas nas Lajes", 169793.43, 9, "pav", [12, 12, 12, 12, 12, 12, 12, 12, 12]], ["Tubulação e caixas nas Alvenarias", 169793.43, 10, "pav", [12, 12, 12, 12, 12, 12, 12, 13, 0, 0]], ["Prumada Cabos Alimentadores", 84896.71, 1, "", [0]], ["Enfiação dos apartamentos", 152814.09, 10, "pav", [12, 13, 13, 0, 0, 0, 0, 0, 0, 0]], ["Eletrocalha - Cabos Alimentadores", 42448.36, 11, "pav", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Acabamentos e Disjuntores", 42448.36, 11, "pav", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Interruptores e tomadas", 42448.36, 11, "pav", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Miolos de Quadro", 42448.36, 10, "pav", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Quadros de medição e entrada energia (geral)", 64097.02, 2, "", [0, 0]], ["Luminárias hall", 20799.69, 10, "pav", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Fiação alarme de incêndio - 1º pavimento", 1697.93, 5, "", [12, 0, 0, 0, 0]], ["Fiação alarme de incêndio - 2º pavimento", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - 3º pavimento", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - 4º pavimento", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - 5º pavimento", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - 6º pavimento", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - 7º pavimento", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - 8º pavimento", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - Rooftop / piscina", 1697.93, 1, "", [0]], ["Fiação alarme de incêndio - Reservatório Superior e Cobertura Reservatório", 1697.93, 1, "", [0]]]}, {"cod": "8.2", "d": "Hidraulica/gás/ incêndio", "i": [["Hidráulica - Água fria recalque. Abastecimento, AF/AQ", 380337.28, 9, "pav", [12, 12, 12, 12, 12, 13, 0, 0, 0]], ["Hidráulica - Distribuição hidráulica", 81500.85, 9, "pav", [12, 12, 12, 12, 12, 13, 0, 0, 0]], ["Hidráulica - Barrilete superior (distribuição/reservatórios)", 54333.9, 4, "", [12, 12, 13, 0]], ["Hidráulica - Entrada do hidrômetro à cisterna", 27166.95, 10, "", [12, 12, 12, 0, 0, 0, 0, 0, 0, 0]], ["Instalações de incêndio - Distribuição e caixas", 101876.06, 9, "", [12, 13, 13, 13, 13, 0, 0, 0, 0]], ["Instalações de incêndio - Prumadas Distribuição", 101876.06, 9, "", [12, 12, 12, 12, 0, 0, 0, 0, 0]], ["Gás - Prumadas", 114101.18, 10, "", [12, 12, 12, 12, 12, 13, 0, 0, 0, 0]], ["Gás - Distribuição nos pavimentos", 171151.78, 8, "", [12, 12, 12, 12, 12, 12, 0, 0]]]}, {"cod": "8.3", "d": "Sanitárias/ pluvial", "i": [["Ramais de esgoto", 114101.18, 9, "pav", [12, 12, 12, 12, 12, 13, 0, 0, 0]], ["Prumadas esgoto e pluviais", 146701.52, 9, "pav", [12, 12, 12, 12, 12, 12, 12, 13, 13]], ["Captação (caixas, ralos...)", 16300.17, 5, "", [12, 12, 12, 12, 0]], ["Rede do térreo de esgoto", 32600.34, 10, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 0]], ["Rede térrea (coletores)", 16300.17, 10, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 0]]]}, {"cod": "8.4", "d": "Aparelhos, metais e bancadas", "i": [["Louças e metais", 203752.11, 9, "", [0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Bancadas de granito", 135834.74, 9, "", [0, 0, 0, 0, 0, 0, 0, 0, 0]]]}, {"cod": "8.5", "d": "Elevadores/bombas", "i": [["Elevador - Pagamento Elevadores", 50938.03, 20, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 0, 0, 0, 0, 0]], ["Elevador - Guias verticais", 7276.86, 1, "", [0]], ["Elevador - Máquina montada", 7276.86, 1, "", [0]], ["Elevador - Soleiras", 7276.86, 1, "", [0]], ["Elevador - Controle casa de máquinas", 7276.86, 1, "", [0]], ["Elevador - Contrapesos", 7276.86, 1, "", [0]], ["Elevador - Portas instaladas e cabine montada", 7276.86, 1, "", [0]], ["Elevador - Funcionamento", 7276.86, 1, "", [0]], ["Bombas - Barrilete", 5659.78, 1, "", [0]], ["Bombas - Térreo", 5659.78, 1, "", [0]], ["Bombas - Piscina", 5659.78, 1, "", [0]]]}, {"cod": "8.6", "d": "Infra ar-condicionado", "i": [["Infra ar-condicionado", 33958.69, 9, "", [12, 12, 12, 12, 12, 13, 0, 0, 0]]]}, {"cod": "8.7", "d": "Logica", "i": [["Lógica", 10187.61, 9, "", [12, 12, 12, 12, 12, 12, 13, 13, 0]]]}, {"cod": "8.8", "d": "Revestimento piscina", "i": [["Revestimento cerâmico para piscina", 2263.91, 1, "", [0]], ["Revestimentos internos - parede - Deck Piscina", 2263.91, 1, "", [0]], ["Revestimentos internos - pisos e rodapés - Deck Piscina", 2263.91, 1, "", [0]]]}]}, {"cod": "9", "d": "Complementação de obra", "s": [{"cod": "9.1", "d": "Calafete / limpeza", "i": [["Limpeza Grossa", 127345.07, 10, "", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Limpeza Fina (linkar)", 84896.71, 10, "", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]]}, {"cod": "9.2", "d": "Ligações definitivas", "i": [["Ligações definitivas água", 14149.45, 1, "", [0]], ["Ligações definitivas esgoto", 14149.45, 1, "", [0]], ["Lagação definitiva energia", 14149.45, 1, "", [0]]]}, {"cod": "9.3", "d": "Placas de identificação (gestão visual empreendimento)", "i": [["Comunicação visual", 8489.67, 1, "", [0]]]}, {"cod": "9.4", "d": "Outros", "i": [["Corrimão e guarda-corpo da escadaria", 32260.75, 9, "", [0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Guarda-corpo apartamentos/sacadas", 54843.28, 9, "", [12, 12, 12, 12, 12, 12, 12, 13, 0]], ["Escadas Marinheiro  (gradis)", 4839.11, 1, "", [0]], ["Grades/Portões", 16130.38, 1, "", [0]], ["Brises sacada", 48391.13, 8, "", [0, 0, 0, 0, 0, 0, 0, 0]], ["Escada duplex", 4839.11, 2, "", [12, 12]]]}]}, {"cod": "10", "d": "Infraestrutura e urbanização", "s": [{"cod": "10.1", "d": "Terraplenagem", "i": [["Aterro / Acerto de nível do terreno até cota de trabalho da Hélice Contínua (contenção)", 67917.37, 1, "", [12]], ["Movimentação de terra - Região - fundos contenção (aterro com h=1,80m)", 20375.21, 1, "", [12]], ["Região - reservatório inferior enterrado (maior)", 20375.21, 1, "", [12]], ["Região - poço de recalque", 20375.21, 1, "", [12]], ["Região - reservatório de retenção", 20375.21, 1, "", [12]], ["Região - Corpo da Torre", 169793.43, 1, "", [12]], ["Vigas baldrames", 20375.21, 1, "", [12]]]}, {"cod": "10.2", "d": "Água potável", "i": [["Escavação de valas e regularização do fundo", 4244.84, 20, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 0, 0, 0, 0]], ["Execução da rede e do reaterro", 12734.51, 20, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 0, 0, 0, 0]]]}, {"cod": "10.3", "d": "Esgoto sanitário", "i": [["Escavação de valas e regularização do fundo", 1697.93, 20, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0, 0]], ["Execução da rede e do reaterro", 10187.61, 20, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0, 0]], ["Poço de visita", 5093.8, 20, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0, 0]]]}, {"cod": "10.4", "d": "Drenagem/águas pluviais (geral)", "i": [["Locação, escavação valas, regularização fundo", 1697.93, 5, "", [12, 12, 12, 12, 0]], ["Rede, ramais, berço, reaterro", 11885.54, 5, "", [12, 12, 12, 12, 0]], ["Poços de visita, Bocas-de-Lobo", 3395.87, 5, "", [12, 12, 12, 12, 0]]]}, {"cod": "10.5", "d": "Pavimentação / guias / sarjetas", "i": [["Vagas Externas - Locação, escavação, regularização e compactação do subleito", 5093.8, 1, "", [0]], ["Vagas Externas - Base bica corrida", 20375.21, 1, "", [0]], ["Vagas Externas - Piso drenante", 61125.63, 1, "", [0]], ["Vagas Externas - Meio-fio e Sarjeta", 15281.41, 1, "", [0]], ["Passeio Externo - Locação, escavação, regularização e compactação do subleito", 2122.42, 1, "", [0]], ["Passeio Externo - Base bica corrida", 8489.67, 1, "", [0]], ["Passeio Externo - Pavimentação bloquete, inclusive colchão de areia", 25469.01, 1, "", [0]], ["Passeio Externo - Meio-fio e Sarjeta", 6367.25, 1, "", [0]], ["Pintura vagas", 25469.01, 1, "", [0]]]}, {"cod": "10.6", "d": "Energia/iluminação/telefone (geral)", "i": [["Escavação de valas e regularização do fundo", 6791.74, 10, "", [12, 12, 12, 12, 12, 12, 12, 13, 0, 0]], ["Execução da rede e do reaterro", 13583.47, 10, "", [12, 12, 12, 12, 12, 12, 12, 13, 0, 0]], ["Cabeamento", 6791.74, 1, "", [0]], ["Automação de portão", 3395.87, 1, "", [0]], ["Iluminação externa", 3395.87, 1, "", [0]]]}, {"cod": "10.7", "d": "Paisagismo / equipamentos / ambientação", "i": [["Paisagismo, mobiliário e decoração - Paisagismo Geral", 15281.41, 1, "", [0]], ["Paisagismo, mobiliário e decoração - Mobiliário/Decoração geral áreas comuns", 69275.72, 1, "", [0]], ["Paisagismo, mobiliário e decoração - Portas shafts hall", 15281.41, 1, "", [0]], ["Paisagismo, mobiliário e decoração - Luminárias áreas comuns", 2037.52, 1, "", [0]], ["Cobertura de garagem - Estrutura metálica cobertura veículos", 15281.41, 1, "", [0]], ["Cobertura de garagem - Posicionamento de telhas - cobertura veículos", 35656.62, 1, "", [0]], ["Guarita - Alevanria", 6791.74, 10, "", [12, 12, 12, 12, 12, 12, 12, 12, 12, 0]], ["Guarita - Emboço", 6791.74, 1, "", [0]], ["Guarita - Acabamento", 3395.87, 1, "", [0]]]}]}], "prev": [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1025, 0.125, 0.1484, 0.1717, 0.195, 0.2383, 0.285, 0.3317, 0.3784, 0.4251, 0.4718, 0.5185, 0.5652, 0.6119, 0.6586, 0.7019, 0.7486, 0.7719, 0.7952, 0.8185, 0.8418, 0.865, 0.885, 0.895, 0.905, 0.915, 0.93, 0.95, 1.0]}};
+// Prévia do controle gerencial — tudo em memória, nada é salvo.
+const HOJE = '2026-11';
+const INCC_MES = 0.004; // INCC estimado 0,4% a.m. (só para a prévia)
+const brl = (x, d = 0) => (x < 0 ? '−' : '') + 'R$ ' + Math.abs(x).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const mi = x => (x < 0 ? '−' : '') + 'R$ ' + (Math.abs(x) / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mi';
+const pc = (x, d = 1) => (x * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const ml = s => MES[+s.slice(5, 7) - 1] + '/' + s.slice(2, 4);
+const somaMes = (s, n) => { let [y, m] = s.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++ } while (m < 1) { m += 12; y-- } return `${y}-${String(m).padStart(2, '0')}` };
+const difMes = (a, b) => { const [y1, m1] = a.split('-').map(Number), [y2, m2] = b.split('-').map(Number); return (y2 - y1) * 12 + (m2 - m1) };
+const $ = id => document.getElementById(id);
+const CL = { 'DISPONÍVEL': 'disp', 'VENDIDA': 'vend', 'SCP': 'scp', 'PERMUTA': 'perm' };
+const NOME = { 'DISPONÍVEL': 'Disponível', 'VENDIDA': 'Vendida', 'SCP': 'SCP', 'PERMUTA': 'Permuta' };
+const ABAS = [['resumo', 'Resumo'], ['espelho', 'Espelho e vendas'], ['receb', 'Recebimentos'], ['fin', 'Financiamentos'], ['obra', 'Obra e medições'], ['realizado', 'Realizado'], ['orcado', 'Orçado × tendência'], ['cen', 'Cenários']];
+
+// ---------- dados: parcelas viram objetos ----------
+D.u.forEach(u => {
+  const pg = u.pg || [];
+  const mx = Math.max(0, ...pg.map(p => p[1]));
+  u.parc = pg.map(([m, v], i) => {
+    let tipo = 'Mensal';
+    if (i === 0 && pg.length > 1) tipo = 'Sinal / ato';
+    else if (i === pg.length - 1 && pg.length > 2 && v === mx) tipo = 'Chaves';
+    else if (pg.length > 3 && v > 5 * (pg[2]?.[1] || v)) tipo = 'Anual';
+    else if (pg.length === 1) tipo = 'À vista';
+    return { m, v, tipo, incc: true, base: u.dt ? u.dt.split('/').reverse().slice(0, 2).join('-') : m };
+  });
+  u.inccPct = 1;
+});
+const corrigido = (p, u) => p.antecipada ? p.v : (p.incc && p.m > HOJE ? p.v * (1 + (u.inccPct ?? 1) * (Math.pow(1 + INCC_MES, Math.max(0, difMes(HOJE, p.m))) - 1)) : p.v);
+const parcelasTodas = () => D.u.flatMap(u => (u.parc || []).map((p, i) => ({ u, p, i })));
+
+// ---------- navegação ----------
+$('abas').innerHTML = ABAS.map(([k, t]) => `<a data-k="${k}" onclick="irAba('${k}')" class="${k == 'resumo' ? 'on' : ''}">${t}</a>`).join('');
+function ver(v) {
+  ['cart', 'proj', 'cont', 'inv', 'rel'].forEach(x => $('v' + x[0].toUpperCase() + x.slice(1)).classList.toggle('on', x == v));
+  ['nCart', 'nProj', 'nCont', 'nInv', 'nRel'].forEach(n => $(n).classList.toggle('on', n.slice(1).toLowerCase() == v));
+  scrollTo(0, 0);
+}
+function abrir() { ver('proj'); irAba('resumo') }
+function irAba(k) { document.querySelectorAll('.aba').forEach(a => a.classList.toggle('on', a.id == 'a-' + k)); document.querySelectorAll('#abas a').forEach(a => a.classList.toggle('on', a.dataset.k == k)); ver('proj'); }
+function modal(html) { $('mod').innerHTML = `<div class="mod-c">${html}<div style="text-align:right;margin-top:12px"><button onclick="fecha()">Fechar</button></div></div>`; $('mod').classList.add('on') }
+function fecha() { $('mod').classList.remove('on') }
+
+// ---------- espelho ----------
+const andar = n => +n >= 200 ? 20 : Math.floor(+n / 10);
+function montaEsp() {
+  const by = {}; D.u.forEach(u => (by[andar(u.n)] ??= []).push(u));
+  $('esp2').innerHTML = Object.keys(by).sort((a, b) => b - a).map(a => `<div class="and"><span>${a}º</span>${by[a].sort((x, y) => x.n - y.n).map(u => `<div class="u ${CL[u.st]}" data-n="${u.n}" onclick="unid('${u.n}')">${u.n}<small>R$ ${((u.venda || u.tab) / 1e6).toFixed(2).replace('.', ',')} mi</small></div>`).join('')}</div>`).join('');
+  const c = {}; D.u.forEach(u => c[u.st] = (c[u.st] || 0) + 1);
+  $('leg2').innerHTML = Object.keys(NOME).map(s => `<span><i class="u ${CL[s]}" style="padding:0;width:10px;height:10px;display:inline-block"></i>${NOME[s]} ${c[s] || 0}</span>`).join('');
+}
+function irUnid(el) { irAba('espelho'); unid(el.firstChild.textContent.trim()) }
+function unid(n) {
+  const u = D.u.find(x => x.n == n);
+  document.querySelectorAll('#esp2 .u').forEach(e => e.classList.toggle('sel', e.dataset.n == n));
+  if (u.st == 'DISPONÍVEL') return formVenda(u);
+  $('det').innerHTML = detalheUnid(u, true);
+}
+function detalheUnid(u, acoes) {
+  const ps = u.parc || [];
+  const pago = ps.filter(p => p.m <= HOJE).reduce((a, p) => a + p.v, 0);
+  const falta = ps.filter(p => p.m > HOJE).reduce((a, p) => a + corrigido(p, u), 0);
+  const perdas = ps.filter(p => p.antecipada).reduce((a, p) => a + (p.original - p.v), 0);
+  const tot = ps.reduce((a, p) => a + p.v, 0) || 1;
+  const comInc = ps.filter(p => p.incc && !p.antecipada).reduce((a, p) => a + p.v, 0) / tot * (u.inccPct ?? 1);
+  return `<h2>Unidade ${u.n} · <span class="st ${u.st == 'PERMUTA' ? 'av' : 'pg'}">${NOME[u.st]}</span></h2>
+  <dl><dt>Tipologia</dt><dd>${u.tip} · ${(u.m2 || 0).toLocaleString('pt-BR')} m²</dd><dt>Preço de tabela</dt><dd>${brl(u.tab)}</dd>
+  ${u.venda ? `<dt>Valor da venda</dt><dd>${brl(u.venda)}</dd><dt>Desconto s/ tabela</dt><dd>${pc(u.venda / u.tab - 1)}</dd>` : ''}
+  ${u.dt ? `<dt>Data da venda</dt><dd>${u.dt}</dd>` : ''}
+  ${ps.length ? `<dt>Correção</dt><dd>INCC em ${pc(comInc, 0)} do fluxo</dd>` : ''}
+  <dt>Recebido</dt><dd class="pos">${brl(pago)}</dd><dt>A receber (corrigido)</dt><dd>${brl(falta)}</dd>
+  ${perdas ? `<dt>Descontos de antecipação</dt><dd class="neg">${brl(-perdas)}</dd>` : ''}</dl>
+  ${ps.length ? `<h3>Parcelas (${ps.length}) ${acoes ? '<span class="nota" style="font-weight:400">· desmarque INCC ou antecipe uma parcela a vencer</span>' : ''}</h3>
+  <div class="alt"><table class="t"><thead><tr><th>Mês</th><th>Tipo</th><th class="n">Valor</th><th class="n">Corrigido</th><th>INCC</th><th>Situação</th></tr></thead><tbody>
+  ${ps.map((p, i) => `<tr><td>${ml(p.m)}</td><td>${p.tipo}${p.dacao ? `<br><small class="nota">dação: ${p.dacao}</small>` : ''}</td><td class="n">${brl(p.v)}${p.antecipada ? `<br><small class="neg">era ${brl(p.original)}</small>` : ''}</td><td class="n">${p.m > HOJE && !p.antecipada ? brl(corrigido(p, u)) : ''}</td>
+   <td>${p.m > HOJE && !p.antecipada && acoes ? `<input type="checkbox" ${p.incc ? 'checked' : ''} onchange="setIncc('${u.n}',${i},this.checked)">` : (p.incc && !p.antecipada ? '✓' : '—')}</td>
+   <td>${p.antecipada ? '<span class="st at">antecipada</span>' : p.m <= HOJE ? '<span class="st pg">recebida</span>' : (acoes ? `<button class="mini" onclick="antecipar('${u.n}',${i})">Antecipar</button>` : '<span class="st av">a vencer</span>')}</td></tr>`).join('')}
+  </tbody></table></div>` : `<p class="nota">${u.st == 'PERMUTA' ? 'Unidade dada em permuta: não gera recebimento.' : 'Sem parcelas lançadas.'}</p>`}`;
+}
+function setIncc(n, i, v) { const u = D.u.find(x => x.n == n); u.parc[i].incc = v; unid(n); montaReceb() }
+function antecipar(n, i) {
+  const u = D.u.find(x => x.n == n), p = u.parc[i], vc = corrigido(p, u);
+  const quando = somaMes(HOJE, 1), meses = difMes(quando, p.m), vp = vc / Math.pow(1.01, Math.max(0, meses));
+  modal(`<h2>Antecipar parcela · unidade ${u.n}</h2><p class="nota">${p.tipo} de ${ml(p.m)} · valor corrigido estimado ${brl(vc)}. Use quando vender o bem recebido em dação, ou quando o cliente quitar antes. Informe o que você vai receber de fato.</p>
+  <div class="frm"><label>Recebo em${campoMes(quando,'anCalc()','anQ')}</label><label>Taxa de desconto (% a.m.)<input type="number" id="anT" value="1" step="0.1" oninput="anCalc()"></label>
+  <label>Valor que vou receber (R$)<input type="number" id="anV" value="${Math.round(vp)}" oninput="anCalc(true)"></label><label>Bem dado em pagamento (opcional)<input id="anB" placeholder="ex.: apto 302 Ed. X, terreno, carro" value="${p.dacao || ''}"></label></div>
+  <dl class="det"><dt>Desconto / perda</dt><dd class="neg" id="anP"></dd></dl>
+  <button class="pri" onclick="anOk('${u.n}',${i})">Aplicar antecipação</button>`);
+  window._an = { vc, pm: p.m }; anCalc();
+}
+function anCalc(manual) {
+  const q = $('anQ').value, t = +$('anT').value / 100;
+  if (!manual) $('anV').value = Math.round(_an.vc / Math.pow(1 + t, Math.max(0, difMes(q, _an.pm))));
+  $('anP').textContent = brl(-(_an.vc - +$('anV').value)) + ' (' + pc(1 - +$('anV').value / _an.vc) + ')';
+}
+function anOk(n, i) {
+  const u = D.u.find(x => x.n == n), p = u.parc[i];
+  p.original = corrigido(p, u); p.v = +$('anV').value; p.m = $('anQ').value; p.antecipada = true; p.dacao = $('anB').value || p.dacao;
+  u.parc.sort((a, b) => a.m < b.m ? -1 : 1);
+  fecha(); unid(n); montaReceb();
+}
+function novaVenda() { irAba('espelho'); unid(D.u.find(x => x.st == 'DISPONÍVEL').n) }
+
+// ---------- nova venda ----------
+let fv = {};
+function formVenda(u) { fv = { u, preco: Math.round(u.tab * 0.85), data: '2026-12', sinal: 10, mens: 36, pctm: 20, chaves: '2029-12', incc: true, inccPct: 100, dacao: false, bem: '', off: {} }; desenhaForm() }
+function parcelasForm() {
+  const f = fv, sinal = f.preco * f.sinal / 100, mensT = f.preco * f.pctm / 100, chav = f.preco - sinal - mensT;
+  const ps = [{ m: f.data, v: sinal, tipo: 'Sinal / ato' }];
+  for (let i = 0; i < f.mens; i++) ps.push({ m: somaMes(f.data, i + 1), v: mensT / f.mens, tipo: 'Mensal ' + (i + 1) });
+  ps.push({ m: f.chaves, v: chav, tipo: f.dacao ? 'Chaves (dação)' : 'Chaves / repasse', dacao: f.dacao ? (f.bem || 'bem a definir') : null });
+  ps.forEach((p, i) => p.incc = f.incc && !f.off[i] && !(f.dacao && i == ps.length - 1 && f.off[i] !== false));
+  return ps;
+}
+function desenhaForm() {
+  const f = fv, u = f.u, ps = parcelasForm(), tot = f.preco || 1;
+  const comInc = ps.filter(p => p.incc).reduce((a, p) => a + p.v, 0) / tot * f.inccPct / 100;
+  const corr = p => p.incc ? p.v * (1 + f.inccPct / 100 * (Math.pow(1 + INCC_MES, Math.max(0, difMes(f.data, p.m))) - 1)) : p.v;
+  const totCorr = ps.reduce((a, p) => a + corr(p), 0);
+  $('det').innerHTML = `<h2>Registrar venda · unidade ${u.n}</h2><p class="nota">Tabela ${brl(u.tab)} · ${u.tip} · ${u.m2} m². As parcelas são geradas ao mudar a condição.</p>
+  <div class="frm"><label>Comprador<input placeholder="Nome do cliente"></label><label>Imobiliária / canal<select><option>Venda direta</option><option>Imobiliária parceira</option><option>Corretor autônomo</option></select></label>
+  <label>Preço de venda (R$)<input type="number" value="${f.preco}" onchange="fv.preco=+this.value;desenhaForm()"></label><label>Mês da venda${campoMes(f.data,'fv.data=v;desenhaForm()')}</label>
+  <label>Sinal (%)<input type="number" value="${f.sinal}" onchange="fv.sinal=+this.value;desenhaForm()"></label><label>Mensais (% do preço)<input type="number" value="${f.pctm}" onchange="fv.pctm=+this.value;desenhaForm()"></label>
+  <label>Nº de mensais<input type="number" value="${f.mens}" onchange="fv.mens=Math.max(0,+this.value);desenhaForm()"></label><label>Chaves / repasse em${campoMes(f.chaves,'fv.chaves=v;desenhaForm()')}</label></div>
+  <div class="box"><b>Correção INCC</b>
+   <div class="frm"><label>Tem correção pelo INCC?<select onchange="fv.incc=this.value=='s';desenhaForm()"><option value="s" ${f.incc ? 'selected' : ''}>Sim, até as chaves (IPCA depois)</option><option value="n" ${f.incc ? '' : 'selected'}>Não, fluxo fixo</option></select></label>
+   <label>% do fluxo corrigido<input type="number" value="${f.inccPct}" ${f.incc ? '' : 'disabled'} onchange="fv.inccPct=Math.min(100,Math.max(0,+this.value));desenhaForm()"></label></div>
+   <p class="nota" style="margin:0">Resultado: <b>${pc(comInc, 0)} do fluxo com INCC</b>. Desmarque INCC numa parcela específica na tabela abaixo.</p></div>
+  <div class="box"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" ${f.dacao ? 'checked' : ''} onchange="fv.dacao=this.checked;desenhaForm()"> Parcela chaves paga com bem (dação / permuta)</label>
+   ${f.dacao ? `<div class="frm"><label>Bem recebido<input value="${f.bem}" placeholder="ex.: apto 302 Ed. X, casa, terreno, carro" onchange="fv.bem=this.value;desenhaForm()"></label><label>Situação<select><option>Fica no nome do cliente até eu vender</option><option>Transferido para a empresa</option></select></label></div><p class="nota" style="margin:0">Fica como parcela chaves, sem INCC. Quando você vender o bem, use “Antecipar” na unidade para lançar o valor real recebido e registrar o desconto ou a perda.</p>` : ''}</div>
+  <dl><dt>Desconto s/ tabela</dt><dd>${pc(f.preco / u.tab - 1)}</dd><dt>Saldo nas chaves</dt><dd>${brl(ps[ps.length - 1].v)} (${pc(ps[ps.length - 1].v / tot, 0)})</dd><dt>Total corrigido estimado</dt><dd>${brl(totCorr)}</dd></dl>
+  <div class="alt" style="max-height:260px"><table class="t"><thead><tr><th>Parcela</th><th>Mês</th><th class="n">Valor</th><th class="n">Corrigido est.</th><th>INCC</th></tr></thead><tbody>
+  ${ps.map((p, i) => `<tr><td>${p.tipo}${p.dacao ? `<br><small class="nota">${p.dacao}</small>` : ''}</td><td>${ml(p.m)}</td><td class="n">${brl(p.v)}</td><td class="n">${brl(corr(p))}</td><td><input type="checkbox" ${p.incc ? 'checked' : ''} ${f.incc ? '' : 'disabled'} onchange="fv.off[${i}]=!this.checked;desenhaForm()"></td></tr>`).join('')}</tbody></table></div>
+  <button class="pri" style="margin-top:10px" onclick="salvaVenda()">Salvar venda</button>`;
+}
+function salvaVenda() {
+  const f = fv, u = f.u; u.st = 'VENDIDA'; u.venda = f.preco; u.dt = '01/' + f.data.slice(5) + '/' + f.data.slice(0, 4); u.inccPct = f.inccPct / 100;
+  u.parc = parcelasForm().map(p => ({ ...p, tipo: p.tipo.replace(/ \d+$/, '') }));
+  montaEsp(); unid(u.n); montaReceb();
+}
+
+// ---------- recebimentos ----------
+function montaReceb() {
+  const fut = {}, pas = {}; let rec = 0, ar = 0;
+  parcelasTodas().forEach(({ u, p }) => { const v = corrigido(p, u); if (p.m <= HOJE) { rec += p.v; pas[p.m] = (pas[p.m] || 0) + p.v } else { ar += v; fut[p.m] = (fut[p.m] || 0) + v } });
+  const ms = [...new Set([...Object.keys(pas), ...Object.keys(fut)])].sort(), mx = Math.max(...ms.map(m => (fut[m] || 0) + (pas[m] || 0)));
+  const prox3 = Object.keys(fut).sort().slice(0, 3).reduce((a, m) => a + fut[m], 0);
+  const vend = D.u.filter(u => u.parc && u.parc.length);
+  $('a-receb').innerHTML = `<div class="kp" style="grid-template-columns:repeat(4,1fr)"><div><span>Recebido das unidades</span><b class="pos">${mi(rec)}</b><small>até nov/26</small></div><div><span>A receber (corrigido)</span><b>${mi(ar)}</b><small>${vend.length} unidades com parcelas</small></div><div><span>Próximos 3 meses</span><b>${brl(prox3)}</b><small>dez/26 a fev/27</small></div><div><span>Em atraso</span><b>R$ 0</b><small>baixa de parcelas no sistema</small></div></div>
+  <div class="card"><div class="card-cab"><h2>Recebimentos mês a mês</h2><span class="nota">clique numa barra para ver de quais parcelas vem o valor</span></div>
+  <div class="barras">${ms.map(m => `<div class="${m <= HOJE ? 'pas' : ''}" style="height:${Math.max(1, ((fut[m] || 0) + (pas[m] || 0)) / mx * 100)}%" data-t="${ml(m)}: ${brl((fut[m] || 0) + (pas[m] || 0))}" onclick="compMes('${m}')"></div>`).join('')}</div>
+  <div class="eixo"><span>${ml(ms[0])}</span><span>${ml(ms[Math.floor(ms.length / 2)])}</span><span>${ml(ms[ms.length - 1])}</span></div>
+  <div class="leg"><span><i style="background:#0a7d52"></i>Recebido</span><span><i style="background:#2f8fb5"></i>A receber (corrigido)</span></div></div>
+  <div class="card sem-pad"><div class="card-cab" style="padding:14px 18px 6px"><h2>Por unidade</h2><span class="nota">clique numa unidade para abrir o fluxo mês a mês</span></div><table class="t"><thead><tr><th>Unidade</th><th>Status</th><th class="n">Venda</th><th class="n">Recebido</th><th class="n">A receber</th><th>Próxima parcela</th></tr></thead><tbody>
+  ${vend.map(u => { const r = u.parc.filter(p => p.m <= HOJE).reduce((a, p) => a + p.v, 0), f = u.parc.filter(p => p.m > HOJE), a = f.reduce((x, p) => x + corrigido(p, u), 0); return `<tr class="clic" onclick="fluxoUnid('${u.n}')"><td><b>${u.n}</b> <span class="abrir">ver fluxo →</span></td><td>${NOME[u.st]}</td><td class="n">${brl(u.venda || 0)}</td><td class="n">${brl(r)}</td><td class="n">${brl(a)}</td><td>${f[0] ? ml(f[0].m) + ' · ' + brl(corrigido(f[0], u)) : '—'}</td></tr>` }).join('')}</tbody></table></div>`;
+}
+function compMes(m) {
+  const it = parcelasTodas().filter(x => x.p.m == m).sort((a, b) => corrigido(b.p, b.u) - corrigido(a.p, a.u));
+  const tot = it.reduce((a, x) => a + corrigido(x.p, x.u), 0);
+  modal(`<h2>Composição de ${ml(m)} · ${brl(tot)}</h2><p class="nota">${m <= HOJE ? 'Recebido' : 'A receber, com INCC estimado'} · ${it.length} parcela(s)</p>
+  <div class="alt"><table class="t"><thead><tr><th>Unidade</th><th>Parcela</th><th class="n">Valor</th><th class="n">% do mês</th></tr></thead><tbody>
+  ${it.map(x => { const nn = x.u.parc.filter((q, j) => q.tipo == x.p.tipo && j <= x.i).length; return `<tr class="clic" onclick="fecha();fluxoUnid('${x.u.n}')"><td><b>${x.u.n}</b></td><td>${x.p.tipo}${/Mensal|Anual/.test(x.p.tipo) ? ' ' + nn : ''}${x.p.antecipada ? ' (antecipada)' : ''}</td><td class="n">${brl(corrigido(x.p, x.u))}</td><td class="n">${pc(corrigido(x.p, x.u) / tot)}</td></tr>` }).join('')}</tbody></table></div>`);
+}
+function fluxoUnid(n) {
+  const u = D.u.find(x => x.n == n), ps = u.parc;
+  const mx = Math.max(...ps.map(p => corrigido(p, u)));
+  let ac = 0;
+  modal(`<h2>Fluxo da unidade ${u.n}</h2><p class="nota">${NOME[u.st]} · venda ${brl(u.venda || 0)} em ${u.dt || '—'}</p>
+  <div class="barras" style="height:110px">${ps.map(p => `<div class="${p.m <= HOJE ? 'pas' : ''}" style="height:${Math.max(2, corrigido(p, u) / mx * 100)}%" data-t="${ml(p.m)}: ${brl(corrigido(p, u))}"></div>`).join('')}</div>
+  <div class="alt" style="margin-top:10px"><table class="t"><thead><tr><th>Mês</th><th>Parcela</th><th class="n">Recebido</th><th class="n">A receber</th><th class="n">Acumulado recebido</th></tr></thead><tbody>
+  ${ps.map(p => { const r = p.m <= HOJE ? p.v : 0; ac += r; return `<tr><td>${ml(p.m)}</td><td>${p.tipo}</td><td class="n pos">${r ? brl(r) : ''}</td><td class="n">${p.m > HOJE ? brl(corrigido(p, u)) : ''}</td><td class="n">${brl(ac)}</td></tr>` }).join('')}</tbody></table></div>
+  <button class="sec" onclick="fecha();irAba('espelho');unid('${u.n}')">Abrir a unidade (INCC e antecipação)</button>`);
+}
+
+// ---------- financiamento ----------
+const FIN = { tr: { '2026-06': 4e6, '2026-09': 4e6, '2027-01': 4e6, '2027-06': 4e6 }, quit: '2030-04', amort: [{ m: '2030-01', v: 5e6, obs: 'repasses' }] };
+function montaFin() {
+  const tx = Math.pow(1.12, 1 / 12) * 1.0035 - 1; let s = 0, rows = [], jt = 0, m = '2026-06';
+  const am = {}; FIN.amort.forEach(a => am[a.m] = (am[a.m] || 0) + a.v);
+  while (true) { const ent = FIN.tr[m] || 0, j = s * tx; jt += j; s += ent; let a = Math.min(s, am[m] || 0); if (m == FIN.quit) a = s; s -= a; rows.push([m, ent, j, a, s]); if (m >= FIN.quit) break; m = somaMes(m, 1) }
+  $('a-fin').innerHTML = `<div class="g2"><div class="card"><div class="card-cab"><h2>Fundo Alfa <span class="selo">fictício</span></h2><span class="nota">dívida com garantia de unidades</span></div>
+  <div class="ct"><div><span>Limite</span><b>R$ 16,0 mi</b></div><div><span>Taxa</span><b>IPCA + 12% a.a.</b></div><div><span>Juros</span><b>pagos mês a mês</b></div><div><span>Garantia</span><b>18 unidades</b></div></div>
+  <div class="tl">${Object.entries(FIN.tr).map(([k, v], i) => `<div class="${k <= HOJE ? 'ok' : ''}"><b>Tranche ${i + 1}</b>${mi(v)} · ${ml(k)}<br><small>${k <= HOJE ? 'recebida' : 'prevista'}</small></div>`).join('')}</div>
+  <div class="box"><b>Quitação — você decide</b><div class="frm"><label>Quitar o saldo restante em${campoMes(FIN.quit,'FIN.quit=v;montaFin()')}</label><label>Entrega da obra<input value="dez/29" disabled></label></div>
+  <p class="nota" style="margin:4px 0 6px">Amortizações antes da quitação (repasses, sobra de caixa):</p>
+  <table class="t"><tbody>${FIN.amort.map((a, i) => `<tr><td>${campoMes(a.m,'FIN.amort['+i+'].m=v;montaFin()')}</td><td><input type="number" value="${a.v}" onchange="FIN.amort[${i}].v=+this.value;montaFin()"></td><td><input value="${a.obs}" onchange="FIN.amort[${i}].obs=this.value"></td><td><button class="mini" onclick="FIN.amort.splice(${i},1);montaFin()">remover</button></td></tr>`).join('')}</tbody></table>
+  <button class="sec" onclick="FIN.amort.push({m:'2030-02',v:2e6,obs:''});montaFin()">+ Amortização</button></div></div>
+  <div class="card"><div class="card-cab"><h2>Resumo</h2></div><div class="det"><dl><dt>Recebido até hoje</dt><dd>R$ 8,0 mi</dd><dt>Saldo devedor hoje</dt><dd class="neg">R$ 8,0 mi</dd><dt>Juros totais projetados</dt><dd>${mi(jt)}</dd><dt>Quitação final</dt><dd>${ml(FIN.quit)}</dd><dt>Meses após a entrega</dt><dd>${difMes('2029-12', FIN.quit)}</dd></dl></div>
+  <p class="nota">Mude a data de quitação ou as amortizações e veja os juros totais mudarem. No sistema isso entra no fluxo e na exposição do projeto.</p></div></div>
+  <div class="card sem-pad"><div class="card-cab" style="padding:14px 18px 6px"><h2>Movimento mensal projetado</h2><span class="nota">IPCA estimado 4,3% a.a.</span></div><div class="alt" style="border:0;border-radius:0;max-height:380px"><table class="t"><thead><tr><th>Mês</th><th class="n">Entrada (tranche)</th><th class="n">Juros pagos</th><th class="n">Amortização</th><th class="n">Saldo devedor</th></tr></thead><tbody>${rows.map(r => `<tr><td>${ml(r[0])}${r[0] <= HOJE ? ' <span class="st pg">realizado</span>' : ''}</td><td class="n pos">${r[1] ? brl(r[1]) : ''}</td><td class="n neg">${r[2] ? brl(-r[2]) : ''}</td><td class="n neg">${r[3] ? brl(-r[3]) : ''}</td><td class="n">${brl(r[4])}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+// ---------- obra: orçamento (PLS) + medições ----------
+// ---------- campo de mês que funciona em qualquer navegador (mês + ano) ----------
+function campoMes(val, cb = '', id = '') {
+  const [y, m] = (val || HOJE).split('-');
+  const anos = []; for (let a = 2024; a <= 2036; a++) anos.push(a);
+  return `<span class="cmes"><select aria-label="mês" onchange="cmes(this)">${MES.map((t, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${+m == i + 1 ? 'selected' : ''}>${t}</option>`).join('')}</select><select aria-label="ano" onchange="cmes(this)">${anos.map(a => `<option ${a == +y ? 'selected' : ''}>${a}</option>`).join('')}</select><input type="hidden" ${id ? `id="${id}"` : ''} value="${val}" data-cb="${cb}"></span>`;
+}
+function cmes(el) { const s = el.parentNode, sel = s.querySelectorAll('select'), h = s.querySelector('input'); h.value = sel[1].value + '-' + sel[0].value; if (h.dataset.cb) new Function('v', h.dataset.cb)(h.value) }
+
+// ---------- obra: orçamento importado da PLS, medição por eventos ou por % ----------
+const P = D.pls;
+P.e.forEach(e => e.s.forEach(s => s.i = s.i.map(([d, c, n, tipo, ev]) => ({ d, c, n, tipo, modo: n ? 'ev' : 'pct', ev: n ? ev.concat(Array(Math.max(0, n - ev.length)).fill(0)) : [], pm: {} }))));
+const OBS = { k: 13, ult: 13, vista: 'lancar', ab: { '4': 1, '4.1': 1 }, busca: '', pend: false, bol: {} };
+const medMes = k => somaMes(P.inicio, k);
+const soma = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const frK = (it, k) => it.modo == 'ev' ? it.ev.filter(x => x == k).length / it.n : (+it.pm[k] || 0) / 100;
+const frAte = (it, k) => it.modo == 'ev' ? it.ev.filter(x => x && x <= k).length / it.n : Math.min(1, soma(Object.entries(it.pm).filter(([m]) => +m <= k), ([, v]) => +v || 0) / 100);
+const itE = e => e.s.flatMap(s => s.i);
+let TOTP = soma(P.e, e => soma(itE(e), i => i.c));
+const vK = (its, k) => soma(its, i => i.c * frK(i, k));
+const vAte = (its, k) => soma(its, i => i.c * frAte(i, k));
+const todos = () => P.e.flatMap(itE);
+function situacao(k) {
+  const R = vAte(todos(), k) / TOTP, pv = P.prev;
+  let j = pv.findIndex(x => x >= R - 1e-9); if (j < 0) j = pv.length - 1;
+  const eq = j == 0 ? 0 : j - 1 + (R - pv[j - 1]) / ((pv[j] - pv[j - 1]) || 1);
+  return { R, eq, dias: Math.round((eq - k) * 30), prevK: pv[Math.min(k, pv.length - 1)] };
+}
+const barra = f => `<span class="pb"><i style="width:${Math.min(100, f * 100)}%"></i></span>${pc(f, 0)}`;
+
+function montaObra() {
+  TOTP = soma(P.e, e => soma(itE(e), i => i.c)) || 1;
+  const k = OBS.k, its = todos(), s = situacao(k), vk = vK(its, k), va = vAte(its, k);
+  const sel = `<label class="lin">Medição <select onchange="OBS.k=+this.value;montaObra()">${Array.from({ length: OBS.ult }, (_, i) => i + 1).reverse().map(i => `<option value="${i}" ${i == k ? 'selected' : ''}>${i}ª · ${ml(medMes(i))}</option>`).join('')}</select></label>`;
+  $('a-obra').innerHTML = `<p class="nota" style="margin:0 0 10px"><span class="selo" style="margin:0 6px 0 0">exemplo</span>Usei a PLS do <b>${P.nome}</b> que você enviou, como se tivesse sido importada: ${its.length} serviços, ${mi(TOTP)}, medições até a 13ª.</p>
+  <div class="kp" style="grid-template-columns:repeat(4,1fr)">
+   <div><span>Físico acumulado até a ${k}ª</span><b>${pc(s.R, 2)}</b><small>${brl(va)} de ${mi(TOTP)}</small></div>
+   <div><span>Nesta medição (${k}ª · ${ml(medMes(k))})</span><b>${brl(vk)}</b><small>${pc(vk / TOTP, 2)} da obra</small></div>
+   <div><span>Previsto no cronograma até a ${k}ª</span><b>${pc(s.prevK, 2)}</b><small>etapa equivalente executada: ${s.eq.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</small></div>
+   <div><span>Situação pelo cronograma</span><b style="color:${s.dias >= 0 ? 'var(--ok,#0a7d52)' : '#b42323'}">${s.dias >= 0 ? 'Adiantada' : 'Atrasada'} ${Math.abs(s.dias)} dias</b><small>prazo de ${P.prazo} meses · início ${ml(P.inicio)}</small></div></div>
+  <div class="card"><div class="card-cab"><div class="pills">${[['config', 'Configurar obra'], ['lancar', 'Lançar medição'], ['rae', 'Relatório da medição (RAE)'], ['cron', 'Cronograma previsto']].map(([v, t]) => `<button class="${OBS.vista == v ? 'on' : ''}" onclick="OBS.vista='${v}';montaObra()">${t}</button>`).join('')}</div>
+   <div class="barra-ob">${sel}<button class="mini" onclick="novaMedicao()">+ Nova medição</button><button class="mini" onclick="importaPLS()">Importar PLS (Excel)</button></div></div>
+   ${OBS.vista == 'config' ? vistaConfig() : OBS.vista == 'lancar' ? vistaLancar(k) : OBS.vista == 'rae' ? vistaRAE(k) : vistaCron(k)}</div>`;
+}
+function vistaLancar(k) {
+  const b = OBS.busca.toLowerCase();
+  const vis = i => (!b || i.d.toLowerCase().includes(b)) && (!OBS.pend || frAte(i, k) < 1 || frK(i, k) > 0);
+  let h = `<p class="nota">Cada serviço tem o valor da PLS e o peso é calculado. Escolha como medir cada um: <b>por eventos</b>, igual à Caixa (clique no quadrinho do evento concluído e ele recebe o número da medição), ou <b>por %</b> executado no mês. O resultado sai sempre em R$ e em %.</p>
+  <div class="barra-ob" style="margin-bottom:8px"><input type="search" placeholder="Buscar serviço (ex.: pintura, 5º pavimento)" value="${OBS.busca}" oninput="OBS.busca=this.value;montaObraFoco()" id="obBusca" style="flex:1;min-width:200px"><label class="lin"><input type="checkbox" ${OBS.pend ? 'checked' : ''} onchange="OBS.pend=this.checked;montaObra()"> Só o que falta executar</label><button class="mini" onclick="abreTudo(1)">Abrir tudo</button><button class="mini" onclick="abreTudo(0)">Fechar tudo</button></div>
+  <div class="scroll"><table class="t ob"><thead><tr><th>Serviço</th><th class="n">Valor</th><th class="n">Peso</th><th>Como mede</th><th>Lançamento na ${k}ª medição</th><th class="n">Nesta medição</th><th class="n">Acumulado</th></tr></thead><tbody>`;
+  P.e.forEach((e, ei) => {
+    const ie = itE(e).filter(vis); if (!ie.length) return;
+    const ab = OBS.ab[e.cod] || b;
+    h += `<tr class="l1" onclick="tg('${e.cod}')"><td><span class="seta">${ab ? '▾' : '▸'}</span> ${e.cod} ${e.d}</td><td class="n">${brl(soma(itE(e), i => i.c))}</td><td class="n">${pc(soma(itE(e), i => i.c) / TOTP)}</td><td colspan="2" class="mut">${itE(e).length} serviços</td><td class="n">${brl(vK(itE(e), k))}</td><td class="n">${barra(vAte(itE(e), k) / soma(itE(e), i => i.c))}</td></tr>`;
+    if (!ab) return;
+    e.s.forEach((s, si) => {
+      const is = s.i.filter(vis); if (!is.length) return;
+      const as = OBS.ab[s.cod] || b, cs = soma(s.i, i => i.c);
+      h += `<tr class="l2" onclick="tg('${s.cod}')"><td><span class="seta">${as ? '▾' : '▸'}</span> ${s.cod} ${s.d}</td><td class="n">${brl(cs)}</td><td class="n">${pc(cs / TOTP, 2)}</td><td colspan="2" class="mut">${s.i.length} serviços</td><td class="n">${brl(vK(s.i, k))}</td><td class="n">${cs ? barra(vAte(s.i, k) / cs) : '—'}</td></tr>`;
+      if (!as) return;
+      s.i.forEach((it, ii) => {
+        if (!vis(it)) return;
+        const ref = `${ei},${si},${ii}`;
+        const lanc = it.modo == 'ev'
+          ? `<div class="evs">${it.ev.map((x, j) => `<button class="evb ${x == k ? 'now' : x && x < k ? 'old' : x > k ? 'fut' : ''}" title="Evento ${j + 1}${x ? ' · concluído na ' + x + 'ª medição' : ' · a executar'}" ${x && x != k ? 'disabled' : ''} onclick="tEv(${ref},${j})">${x || ''}</button>`).join('')}</div><small class="mut">${it.ev.filter(x => x && x <= k).length} de ${it.n} eventos · ${brl(it.c / it.n)} cada</small>`
+          : `<span class="lin"><input type="number" class="pct" value="${it.pm[k] ?? ''}" placeholder="0" min="0" max="100" onchange="setPm(${ref},this.value)"> % no mês</span> <small class="mut">antes: ${pc(frAte(it, k - 1), 0)}</small>`;
+        h += `<tr class="it"><td>${it.d}${it.tipo ? ` <small class="mut">· por ${it.tipo.toLowerCase()}</small>` : ''}</td><td class="n">${brl(it.c)}</td><td class="n">${pc(it.c / TOTP, 2)}</td>
+        <td><select onchange="setModo(${ref},this.value)"><option value="ev" ${it.modo == 'ev' ? 'selected' : ''}>Eventos${it.n ? ' (' + it.n + ')' : ''}</option><option value="pct" ${it.modo == 'pct' ? 'selected' : ''}>% executado</option></select></td>
+        <td>${lanc}</td><td class="n">${brl(it.c * frK(it, k))}</td><td class="n">${barra(frAte(it, k))}</td></tr>`;
+      });
+    });
+  });
+  h += `<tr class="tot"><td>Total da obra</td><td class="n">${brl(TOTP)}</td><td class="n">100%</td><td colspan="2"></td><td class="n">${brl(vK(todos(), k))}</td><td class="n">${barra(vAte(todos(), k) / TOTP)}</td></tr></tbody></table></div>
+  <div class="box"><b>Boletim da construtora desta medição</b><div class="frm" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>Valor do boletim (R$)<input type="number" value="${OBS.bol[k] ?? ''}" placeholder="0" onchange="OBS.bol[${k}]=+this.value;montaObra()"></label><label>Medido pela PLS<input value="${brl(vK(todos(), k))}" disabled></label><label>Diferença<input value="${OBS.bol[k] ? brl(OBS.bol[k] - vK(todos(), k)) : '—'}" disabled></label></div><small class="mut">No sistema: anexar o PDF do boletim e comparar com o que foi pago no Sienge (aba Realizado).</small></div>`;
+  return h;
+}
+function vistaRAE(k) {
+  const ln = (cod, d, its, cls) => { const c = soma(its, i => i.c), p = vK(its, k), a = vAte(its, k); return `<tr class="${cls}"><td>${cod}</td><td>${d}</td><td class="n">${brl(c)}</td><td class="n">${pc(c / TOTP, 2)}</td><td class="n">${brl(p)}</td><td class="n">${c ? pc(p / c, 2) : '—'}</td><td class="n">${brl(a)}</td><td class="n">${c ? pc(a / c, 2) : '—'}</td></tr>` };
+  const s = situacao(k);
+  let h = `<p class="nota">Mesmo formato do RAE da Caixa. Conferi com a sua PLS: na 13ª medição dá <b>R$ 788.314,10 (4,64%)</b> no período e <b>R$ 11.380.493,45 (67,03%)</b> acumulado, igual à aba RESUMO (RAE).</p>
+  <div class="scroll"><table class="t rae"><thead><tr><th>Item</th><th>Etapa</th><th class="n">Custo global</th><th class="n">Incidência</th><th class="n">Executado no período</th><th class="n">% do item</th><th class="n">Acumulado</th><th class="n">% do item</th></tr></thead><tbody>`;
+  P.e.forEach(e => { h += ln(e.cod, e.d, itE(e), 'l1'); e.s.forEach(x => h += ln(x.cod, x.d, x.i, 'l2')) });
+  h += ln('', 'Total da obra', todos(), 'tot') + `</tbody></table></div>`;
+  h += `<div class="g2" style="margin-top:14px"><div class="box"><b>Curva S: previsto × realizado</b>${curvaS(k)}</div><div class="box"><b>Situação na ${k}ª medição</b><dl class="dl2"><dt>Realizado acumulado</dt><dd>${pc(s.R, 2)}</dd><dt>Previsto acumulado</dt><dd>${pc(s.prevK, 2)}</dd><dt>Etapa equivalente executada</dt><dd>${s.eq.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} de ${P.prazo}</dd><dt>Situação</dt><dd>${s.dias >= 0 ? 'adiantada' : 'atrasada'} ${Math.abs(s.dias)} dias</dd><dt>Ritmo médio realizado</dt><dd>${pc(s.R / k, 2)} ao mês</dd></dl><button class="mini" onclick="alert('No sistema: baixa o RAE desta medição em Excel ou PDF, no formato da Caixa.')">Baixar RAE (Excel / PDF)</button></div></div>`;
+  return h;
+}
+function curvaS(k) {
+  const W = 520, H = 170, n = P.prev.length - 1, x = i => 30 + i * (W - 40) / n, y = v => H - 20 - v * (H - 34);
+  const pv = P.prev.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+  const rl = Array.from({ length: k + 1 }, (_, i) => `${x(i)},${y(i ? vAte(todos(), i) / TOTP : 0)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:6px">${[0, .5, 1].map(v => `<line x1="30" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e8ee"/><text x="2" y="${y(v) + 4}" font-size="10" fill="#6b7a8c">${v * 100}%</text>`).join('')}
+  <polyline points="${pv}" fill="none" stroke="#9aa8b8" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${rl}" fill="none" stroke="#0a7d52" stroke-width="2.5"/>
+  <line x1="${x(k)}" x2="${x(k)}" y1="10" y2="${H - 20}" stroke="#0d5c7a" stroke-dasharray="2 3"/><text x="${x(k) + 4}" y="20" font-size="10" fill="#0d5c7a">${k}ª</text>
+  <text x="30" y="${H - 4}" font-size="10" fill="#6b7a8c">${ml(P.inicio)}</text><text x="${W - 50}" y="${H - 4}" font-size="10" fill="#6b7a8c">${ml(medMes(n))}</text></svg>
+  <div class="legc" style="margin-top:2px"><span><i style="background:#9aa8b8"></i>Previsto</span><span><i style="background:#0a7d52"></i>Realizado</span></div>`;
+}
+function vistaCron(k) {
+  let ac = 0;
+  return `<p class="nota">O cronograma previsto vem da aba Resumo da PLS (% global previsto por etapa). Pode editar o % de cada mês; o acumulado e a situação da obra são recalculados.</p>
+  <div class="scroll alt"><table class="t"><thead><tr><th>Etapa</th><th>Mês</th><th class="n">% previsto no mês</th><th class="n">Previsto acumulado</th><th class="n">Realizado acumulado</th><th class="n">Diferença</th></tr></thead><tbody>
+  ${P.prev.slice(1).map((v, i) => { const j = i + 1, mes = v - P.prev[i], r = j <= OBS.ult ? vAte(todos(), j) / TOTP : null; return `<tr class="${j == k ? 'sel' : ''}"><td>${j}</td><td>${ml(medMes(j))}</td><td class="n"><input type="number" class="pct" step="0.01" value="${+(mes * 100).toFixed(2)}" onchange="setPrev(${j},this.value)"> %</td><td class="n">${pc(v, 2)}</td><td class="n">${r == null ? '—' : pc(r, 2)}</td><td class="n">${r == null ? '—' : `<span style="color:${r >= v ? '#0a7d52' : '#b42323'}">${r >= v ? '+' : '−'}${pc(Math.abs(r - v), 2)}</span>`}</td></tr>` }).join('')}</tbody></table></div>`;
+}
+function setPrev(j, val) { const d = +val / 100 - (P.prev[j] - P.prev[j - 1]); for (let i = j; i < P.prev.length; i++) P.prev[i] = +(P.prev[i] + d).toFixed(6); montaObra() }
+function gI(e, s, i) { return P.e[e].s[s].i[i] }
+function tEv(e, s, i, j) { const it = gI(e, s, i); it.ev[j] = it.ev[j] == OBS.k ? 0 : OBS.k; montaObra() }
+function setPm(e, s, i, v) { const it = gI(e, s, i); const antes = frAte(it, OBS.k - 1) * 100; it.pm[OBS.k] = Math.max(0, Math.min(+v || 0, 100 - antes)); montaObra() }
+function setModo(e, s, i, m) {
+  const it = gI(e, s, i); if (m == it.modo) return;
+  if (m == 'pct') { it.pm = {}; it.ev.forEach(x => { if (x) it.pm[x] = (it.pm[x] || 0) + 100 / it.n }) }
+  else { it.n = it.n || 10; it.ev = Array(it.n).fill(0); let j = 0; Object.keys(it.pm).map(Number).sort((a, b) => a - b).forEach(mk => { const alvo = Math.round(frAte(it, mk) * it.n); while (j < alvo && j < it.n) it.ev[j++] = mk }) }
+  it.modo = m; montaObra();
+}
+function tg(c) { OBS.ab[c] = !OBS.ab[c]; montaObra() }
+function abreTudo(v) { OBS.ab = {}; if (v) P.e.forEach(e => { OBS.ab[e.cod] = 1; e.s.forEach(s => OBS.ab[s.cod] = 1) }); montaObra() }
+function montaObraFoco() { const p = $('obBusca').selectionStart; montaObra(); const b = $('obBusca'); b.focus(); b.setSelectionRange(p, p) }
+function novaMedicao() { if (OBS.ult >= P.prazo) return; OBS.ult++; OBS.k = OBS.ult; montaObra() }
+function importaPLS() {
+  modal(`<h2>Importar PLS (Excel)</h2><p class="nota">No sistema você envia o arquivo da PLS da Caixa (ou a planilha da construtora). O sistema lê:</p>
+  <ul style="margin:6px 0 10px 18px;line-height:1.6"><li><b>Etapas e subetapas</b> (1, 1.1…) e cada serviço com o <b>custo</b></li><li>O <b>nº de eventos</b> e o tipo (pavimento etc.) → o serviço fica "por eventos"</li><li>Os <b>números de medição</b> já lançados nos eventos (histórico)</li><li>O <b>cronograma previsto</b> da aba Resumo</li></ul>
+  <p class="nota">Serviços sem eventos ficam "por %". Depois você pode trocar a forma de medir de qualquer serviço. Também dá para importar uma planilha simples (serviço; valor) ou cadastrar item a item.</p>`);
+}
+
+// ---------- configurar obra: cadastro dos serviços, forma de medir, cronograma, conferência ----------
+const VIAB_OBRA = 17.2e6; // custo de obra da viabilidade aprovada (fictício)
+const ORIG = JSON.stringify({ e: P.e, prev: P.prev });
+const TIPOS = ['pavimento', 'torre', 'bloco', 'unidade', 'mês', 'etapa', 'outro'];
+OBS.passo = 1; OBS.lote = { txt: 'Bloco cerâmico', modo: 'ev', n: 1, tipo: 'pavimento' };
+function renum() { P.e.forEach((e, i) => { const ab = OBS.ab[e.cod]; e.cod = String(i + 1); e.s.forEach((s, j) => { s.cod = e.cod + '.' + (j + 1) }) }) }
+function vistaConfig() {
+  const passos = [[1, 'Orçamento (serviços e valores)'], [2, 'Forma de medir'], [3, 'Cronograma previsto'], [4, 'Conferência']];
+  return `<div class="passos">${passos.map(([n, t]) => `<button class="${OBS.passo == n ? 'on' : ''}" onclick="OBS.passo=${n};montaObra()"><b>${n}</b>${t}</button>`).join('')}</div>
+  ${OBS.passo == 1 ? passo1() : OBS.passo == 2 ? passo2() : OBS.passo == 3 ? vistaCron(OBS.k) : passo4()}
+  <div style="display:flex;justify-content:space-between;margin-top:12px">${OBS.passo > 1 ? `<button class="mini" onclick="OBS.passo--;montaObra()">← Voltar</button>` : '<span></span>'}${OBS.passo < 4 ? `<button class="mini pri" onclick="OBS.passo++;montaObra()">Próximo passo →</button>` : `<button class="mini pri" onclick="OBS.vista='lancar';montaObra()">Concluir e lançar medições →</button>`}</div>`;
+}
+function passo1() {
+  let h = `<p class="nota">Monte a árvore <b>etapa → subetapa → serviço</b> com o valor de cada serviço. O peso em % é calculado sozinho. Você pode importar a PLS (Excel) ou cadastrar à mão.</p>
+  <div class="barra-ob" style="margin-bottom:10px"><button class="mini" onclick="importaPLS()">Importar PLS (Excel)</button><button class="mini" onclick="if(confirm('Apagar o orçamento da prévia e começar do zero?')){P.e=[{cod:'1',d:'Nova etapa',s:[{cod:'1.1',d:'Nova subetapa',i:[{d:'Novo serviço',c:0,n:null,tipo:'',modo:'pct',ev:[],pm:{}}]}]}];OBS.ab={'1':1,'1.1':1};montaObra()}">Começar do zero (cadastro manual)</button><button class="mini" onclick="const o=JSON.parse(ORIG);P.e=o.e;P.prev=o.prev;OBS.ab={'4':1,'4.1':1};montaObra()">Restaurar exemplo (PLS do Oak)</button><button class="mini" onclick="abreTudo(1)">Abrir tudo</button><button class="mini" onclick="abreTudo(0)">Fechar tudo</button></div>
+  <div class="scroll"><table class="t ob cfg"><thead><tr><th>Item</th><th>Descrição</th><th class="n">Valor (R$)</th><th class="n">Peso</th><th></th></tr></thead><tbody>`;
+  P.e.forEach((e, ei) => {
+    const ce = soma(itE(e), i => i.c), ab = OBS.ab[e.cod];
+    h += `<tr class="l1"><td onclick="tg('${e.cod}')"><span class="seta">${ab ? '▾' : '▸'}</span>${e.cod}</td><td><input value="${e.d}" onchange="P.e[${ei}].d=this.value"></td><td class="n">${brl(ce)}</td><td class="n">${pc(ce / TOTP)}</td><td class="acoes"><button class="mini" onclick="P.e[${ei}].s.push({cod:'',d:'Nova subetapa',i:[]});renum();OBS.ab['${e.cod}']=1;montaObra()">+ Subetapa</button><button class="mini" onclick="if(confirm('Remover a etapa ${e.cod} e seus serviços?')){P.e.splice(${ei},1);renum();montaObra()}">remover</button></td></tr>`;
+    if (!ab) return;
+    e.s.forEach((s, si) => {
+      const cs = soma(s.i, i => i.c), as = OBS.ab[s.cod];
+      h += `<tr class="l2"><td onclick="tg('${s.cod}')"><span class="seta">${as ? '▾' : '▸'}</span>${s.cod}</td><td><input value="${s.d}" onchange="P.e[${ei}].s[${si}].d=this.value"></td><td class="n">${brl(cs)}</td><td class="n">${pc(cs / TOTP, 2)}</td><td class="acoes"><button class="mini" onclick="P.e[${ei}].s[${si}].i.push({d:'Novo serviço',c:0,n:null,tipo:'',modo:'pct',ev:[],pm:{}});OBS.ab['${s.cod}']=1;montaObra()">+ Serviço</button><button class="mini" onclick="if(confirm('Remover a subetapa ${s.cod}?')){P.e[${ei}].s.splice(${si},1);renum();montaObra()}">remover</button></td></tr>`;
+      if (!as) return;
+      s.i.forEach((it, ii) => {
+        h += `<tr class="it"><td class="mut">${s.cod}.${ii + 1}</td><td><input value="${it.d}" onchange="gI(${ei},${si},${ii}).d=this.value"></td><td class="n"><input type="number" class="num" value="${Math.round(it.c * 100) / 100}" onchange="gI(${ei},${si},${ii}).c=+this.value||0;montaObra()"></td><td class="n">${pc(it.c / TOTP, 2)}</td><td class="acoes"><button class="mini" onclick="P.e[${ei}].s[${si}].i.splice(${ii},1);montaObra()">remover</button></td></tr>`;
+      });
+    });
+  });
+  return h + `<tr class="tot"><td></td><td>Total da obra · ${todos().length} serviços</td><td class="n">${brl(soma(todos(), i => i.c))}</td><td class="n">100%</td><td></td></tr></tbody></table></div>
+  <div class="barra-ob" style="margin-top:8px"><button class="mini" onclick="P.e.push({cod:'',d:'Nova etapa',s:[{cod:'',d:'Nova subetapa',i:[]}]});renum();OBS.ab[String(P.e.length)]=1;montaObra()">+ Etapa</button></div>`;
+}
+function passo2() {
+  const L = OBS.lote, alvo = todos().filter(i => L.txt && i.d.toLowerCase().includes(L.txt.toLowerCase()));
+  let h = `<p class="nota">Para cada serviço, escolha <b>por eventos</b> (informe quantas etapas e o tipo: por pavimento, torre, bloco…) ou <b>por % executado</b>. O valor de cada evento é calculado sozinho.</p>
+  <div class="box"><b>Aplicar a vários serviços de uma vez</b><div class="frm" style="grid-template-columns:2fr 1fr .8fr 1fr auto;align-items:end">
+   <label>Serviços que contêm<input value="${L.txt}" oninput="OBS.lote.txt=this.value;montaObraFocoId('lt')" id="lt" placeholder="ex.: Bloco cerâmico"></label>
+   <label>Medir por<select onchange="OBS.lote.modo=this.value;montaObra()"><option value="ev" ${L.modo == 'ev' ? 'selected' : ''}>Eventos</option><option value="pct" ${L.modo == 'pct' ? 'selected' : ''}>% executado</option></select></label>
+   <label>Nº de eventos<input type="number" min="1" value="${L.n}" ${L.modo == 'pct' ? 'disabled' : ''} onchange="OBS.lote.n=Math.max(1,+this.value||1)"></label>
+   <label>Tipo<select ${L.modo == 'pct' ? 'disabled' : ''} onchange="OBS.lote.tipo=this.value">${TIPOS.map(t => `<option ${t == L.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+   <button class="mini pri" onclick="aplicaLote()" ${alvo.length ? '' : 'disabled'}>Aplicar a ${alvo.length} serviço(s)</button></div></div>
+  <div class="scroll"><table class="t ob cfg"><thead><tr><th>Serviço</th><th class="n">Valor</th><th>Medir por</th><th class="n">Nº de eventos</th><th>Tipo</th><th class="n">R$ por evento</th><th class="n">Já medido</th></tr></thead><tbody>`;
+  P.e.forEach((e, ei) => {
+    const ab = OBS.ab[e.cod];
+    h += `<tr class="l1" onclick="tg('${e.cod}')"><td colspan="7"><span class="seta">${ab ? '▾' : '▸'}</span>${e.cod} ${e.d} <span class="mut" style="font-weight:600">· ${itE(e).filter(i => i.modo == 'ev').length} por eventos · ${itE(e).filter(i => i.modo != 'ev').length} por %</span></td></tr>`;
+    if (!ab) return;
+    e.s.forEach((s, si) => {
+      const as = OBS.ab[s.cod];
+      h += `<tr class="l2" onclick="tg('${s.cod}')"><td colspan="7"><span class="seta">${as ? '▾' : '▸'}</span>${s.cod} ${s.d}</td></tr>`;
+      if (!as) return;
+      s.i.forEach((it, ii) => {
+        const ref = `${ei},${si},${ii}`, med = it.modo == 'ev' ? it.ev.filter(x => x).length + ' de ' + it.n + ' eventos' : pc(frAte(it, OBS.ult), 0);
+        h += `<tr class="it"><td>${it.d}</td><td class="n">${brl(it.c)}</td><td><select onchange="setModo(${ref},this.value)"><option value="ev" ${it.modo == 'ev' ? 'selected' : ''}>Eventos</option><option value="pct" ${it.modo == 'pct' ? 'selected' : ''}>% executado</option></select></td>
+        <td class="n">${it.modo == 'ev' ? `<input type="number" class="pct" min="1" value="${it.n}" onchange="setN(${ref},this.value)">` : '—'}</td>
+        <td>${it.modo == 'ev' ? `<select onchange="gI(${ref}).tipo=this.value">${TIPOS.map(t => `<option ${t == (it.tipo || '').toLowerCase() || (!it.tipo && t == 'etapa') ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '—'}</td>
+        <td class="n">${it.modo == 'ev' ? brl(it.c / it.n) : '—'}</td><td class="n mut">${med}</td></tr>`;
+      });
+    });
+  });
+  return h + `</tbody></table></div>`;
+}
+function setN(e, s, i, v) {
+  const it = gI(e, s, i), n = Math.max(1, Math.round(+v || 1)), feitos = it.ev.filter(x => x);
+  if (n < feitos.length) { alert(`Este serviço já tem ${feitos.length} evento(s) medido(s). O nº de eventos não pode ficar menor que isso.`); return montaObra() }
+  it.ev = feitos.concat(Array(n - feitos.length).fill(0)); it.n = n; montaObra();
+}
+function aplicaLote() {
+  const L = OBS.lote; let bloq = 0;
+  todos().filter(i => i.d.toLowerCase().includes(L.txt.toLowerCase())).forEach(it => {
+    if (L.modo == 'pct') { if (it.modo == 'ev') { it.pm = {}; it.ev.forEach(x => { if (x) it.pm[x] = (it.pm[x] || 0) + 100 / it.n }) } it.modo = 'pct'; return }
+    const feitos = it.modo == 'ev' ? it.ev.filter(x => x) : [];
+    if (it.modo == 'pct' && Object.keys(it.pm).length) { bloq++; return }
+    if (L.n < feitos.length) { bloq++; return }
+    it.modo = 'ev'; it.n = L.n; it.tipo = L.tipo; it.ev = feitos.concat(Array(L.n - feitos.length).fill(0));
+  });
+  if (bloq) alert(`${bloq} serviço(s) não foram alterados porque já têm medição lançada que não cabe na nova regra.`);
+  montaObra();
+}
+function montaObraFocoId(id) { const el = $(id), p = el.selectionStart; montaObra(); const b = $(id); b.focus(); b.setSelectionRange(p, p) }
+function passo4() {
+  const tot = soma(todos(), i => i.c), dif = tot - VIAB_OBRA, cron = P.prev[P.prev.length - 1];
+  const semValor = todos().filter(i => !i.c).length, evSemN = todos().filter(i => i.modo == 'ev' && !i.n).length;
+  const ck = (ok, t) => `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✔' : '⚠'} ${t}</li>`;
+  return `<div class="g2"><div class="box"><b>Orçamento da obra × viabilidade aprovada</b><dl class="dl2"><dt>Orçamento cadastrado</dt><dd>${brl(tot)}</dd><dt>Custo de obra na viabilidade aprovada <span class="selo">fictício</span></dt><dd>${brl(VIAB_OBRA)}</dd><dt>Diferença</dt><dd style="color:${dif > 0 ? '#b42323' : '#0a7d52'}">${dif > 0 ? '+' : '−'}${brl(Math.abs(dif))} (${pc(Math.abs(dif) / VIAB_OBRA)})</dd></dl><p class="nota" style="margin:0">A diferença aparece como desvio da obra em Orçado × tendência. Se o orçamento novo for o correto, ele passa a ser a referência da obra.</p></div>
+  <div class="box"><b>Verificações</b><ul class="cks">${ck(!semValor, semValor ? `${semValor} serviço(s) sem valor` : 'Todos os serviços têm valor')}${ck(!evSemN, evSemN ? `${evSemN} serviço(s) por eventos sem nº de eventos` : 'Todos os serviços por eventos têm nº de eventos')}${ck(Math.abs(cron - 1) < 0.001, `Cronograma previsto soma ${pc(cron, 2)}`)}${ck(true, `${todos().filter(i => i.modo == 'ev').length} serviços por eventos · ${todos().filter(i => i.modo != 'ev').length} por %`)}</ul></div></div>`;
+}
+
+// ---------- realizado ----------
+const GR = ['Terreno', 'Projetos', 'Legalização', 'Obra', 'Comercial', 'Outras'];
+const MAN = [];
+function montaReal() {
+  const mens = D.mens.map(r => ({ ...r }));
+  MAN.forEach(l => { let r = mens.find(x => x.m == l.m); if (!r) { r = { m: l.m, rec: 0 }; GR.forEach(g => r[g] = 0); mens.push(r) } r[l.g] += l.v });
+  mens.sort((a, b) => a.m < b.m ? -1 : 1);
+  const tot = GR.map(g => mens.reduce((a, r) => a + r[g], 0)), recT = mens.reduce((a, r) => a + r.rec, 0);
+  $('a-realizado').innerHTML = `<div class="g2"><div class="card"><div class="card-cab"><h2>Lançar manualmente</h2></div>
+  <div class="frm"><label>Mês${campoMes('2026-12','','rM')}</label><label>Grupo<select id="rG">${GR.map(g => `<option>${g}</option>`).join('')}</select></label><label>Conta gerencial<input id="rC" placeholder="ex.: 2.01.03.03 Marketing"></label><label>Fornecedor<input id="rF" placeholder="ex.: Agência X"></label><label>Descrição<input id="rD" placeholder="ex.: campanha de lançamento"></label><label>Valor pago (R$)<input type="number" id="rV" placeholder="0"></label></div>
+  <button class="pri" onclick="lancar()">Lançar</button></div>
+  <div class="card"><div class="card-cab"><h2>Importar do Sienge</h2></div><p class="nota" style="margin:0 0 8px">Envie o relatório de contas pagas (Excel/CSV). O sistema lê a conta gerencial e o mês e lança no grupo certo; o que não reconhecer fica para você classificar. Lançamentos manuais e importados aparecem juntos, com a origem marcada.</p><input type="file" disabled> <span class="nota">(desligado na prévia)</span>
+  ${MAN.length ? `<h3>Lançamentos manuais (${MAN.length})</h3><table class="t"><tbody>${MAN.map((l, i) => `<tr><td>${ml(l.m)}</td><td>${l.g}</td><td>${l.d || l.c || ''}</td><td class="n">${brl(-l.v)}</td><td><button class="mini" onclick="MAN.splice(${i},1);montaReal()">excluir</button></td></tr>`).join('')}</tbody></table>` : ''}</div></div>
+  <div class="card sem-pad"><div class="card-cab" style="padding:14px 18px 6px"><h2>Realizado mês a mês</h2><span class="nota">sua modelagem (aba Painel) até nov/26 + lançamentos manuais</span></div><div class="scroll"><table class="t"><thead><tr><th>Mês</th><th class="n">Receita vendas</th>${GR.map(g => `<th class="n">${g}</th>`).join('')}<th class="n">Saldo do mês</th></tr></thead><tbody>${mens.map(r => { const s = r.rec - GR.reduce((a, g) => a + r[g], 0); return `<tr><td>${ml(r.m)}</td><td class="n pos">${r.rec ? brl(r.rec) : ''}</td>${GR.map(g => `<td class="n">${r[g] ? brl(-r[g]) : ''}</td>`).join('')}<td class="n ${s < 0 ? 'neg' : 'pos'}">${brl(s)}</td></tr>` }).join('')}
+  <tr style="font-weight:800"><td>Total</td><td class="n pos">${brl(recT)}</td>${tot.map(t => `<td class="n">${brl(-t)}</td>`).join('')}<td class="n">${brl(recT - tot.reduce((a, b) => a + b, 0))}</td></tr></tbody></table></div></div>`;
+}
+function lancar() { const v = +$('rV').value; if (!v) return alert('Informe o valor'); MAN.push({ m: $('rM').value, g: $('rG').value, c: $('rC').value, f: $('rF').value, d: $('rD').value, v }); montaReal() }
+
+function montaOrc() { const t = document.querySelector('#a-resumo .card.sem-pad:last-of-type'); $('a-orcado').innerHTML = '<p class="nota">Orçado vem da versão de viabilidade aprovada (aqui fictício). No sistema, clicar num grupo abre item por item, no modelo da aba Custos.</p>' + (t ? t.outerHTML : '') }
+function montaCen() {
+  const c = [['Otimista', 'vende o estoque em 18 meses, preço +3%', 'R$ 14,0 mi', '13,0%', 'R$ 6,9 mi', 'mar/30'], ['Provável', 'vende o estoque em 30 meses, preço de tabela −15%', 'R$ 12,1 mi', '11,3%', 'R$ 9,8 mi', 'jun/30'], ['Pessimista', 'vende em 42 meses, preço −20%, obra +5%', 'R$ 7,4 mi', '7,2%', 'R$ 14,6 mi', 'dez/30']];
+  $('a-cen').innerHTML = `<p class="nota">Os cenários partem do realizado até hoje e só mudam o que falta acontecer. <span class="selo">valores fictícios</span></p><div class="cen">${c.map((s, i) => `<div class="card ${i == 1 ? 'prov' : ''}"><h2>${s[0]}</h2><p class="nota">${s[1]}</p><dl><dt>Lucro</dt><dd>${s[2]}</dd><dt>Margem</dt><dd>${s[3]}</dd><dt>Exposição máx.</dt><dd class="neg">${s[4]}</dd><dt>Quitação da dívida</dt><dd>${s[5]}</dd></dl></div>`).join('')}</div>`;
+}
+
+// ---------- contratos, investidores, relatórios (carteira) ----------
+function montaCont() {
+  const cs = [['Fundo Alfa', 'Gallery', 'Fundo / dívida', 'IPCA + 12% a.a.', 16e6, 8e6, 8e6, 'abr/30'], ['Caixa — associativo', 'Residencial Exemplo A', 'MCMV associativo', 'TR + 8% a.a.', 32e6, 11.2e6, 11.2e6, 'na entrega'], ['Banco Beta — Plano Empresário', 'Edifício Exemplo B', 'Plano Empresário', 'CDI + 3% a.a.', 28e6, 28e6, 7.6e6, 'mar/27']];
+  $('vCont').innerHTML = `<div class="cab"><div><small>Todos os projetos</small><h1>Contratos de financiamento</h1></div><button class="pri" onclick="alert('No sistema: cadastrar contrato — tipo, indexador, spread, tranches, custos, garantias e regra de quitação')">+ Novo contrato</button></div>
+  <div class="card sem-pad"><table class="t"><thead><tr><th>Contrato</th><th>Projeto</th><th>Tipo</th><th>Taxa</th><th class="n">Limite</th><th class="n">Recebido</th><th class="n">Saldo devedor</th><th>Quitação</th></tr></thead><tbody>
+  ${cs.map(c => `<tr class="${c[1] == 'Gallery' ? 'clic' : ''}" ${c[1] == 'Gallery' ? `onclick="abrir();irAba('fin')"` : ''}><td><b>${c[0]}</b></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td class="n">${mi(c[4])}</td><td class="n">${mi(c[5])}</td><td class="n neg">${mi(c[6])}</td><td>${c[7]}</td></tr>`).join('')}
+  <tr style="font-weight:800"><td>Total</td><td></td><td></td><td></td><td class="n">${mi(76e6)}</td><td class="n">${mi(47.2e6)}</td><td class="n neg">${mi(26.8e6)}</td><td></td></tr></tbody></table></div><p class="nota">Valores fictícios, exceto o desenho. Clique no Fundo Alfa para abrir o contrato no projeto.</p>`;
+}
+function montaInv() {
+  $('vInv').innerHTML = `<div class="cab"><div><small>Todos os projetos</small><h1>Investidores e sócios</h1></div><button class="pri" onclick="alert('No sistema: cadastrar investidor e vincular a projetos (dívida, SCP, % do resultado)')">+ Investidor</button></div>
+  <div class="card sem-pad"><table class="t"><thead><tr><th>Quem</th><th>Forma</th><th>Projetos</th><th class="n">Aplicado</th><th class="n">Já devolvido</th><th class="n">A receber</th><th class="n">TIR prevista</th></tr></thead><tbody>
+  <tr><td><b>Fundo Alfa</b></td><td>Dívida · IPCA + 12%</td><td>Gallery</td><td class="n">R$ 8,0 mi</td><td class="n">R$ 0,3 mi (juros)</td><td class="n">R$ 9,6 mi</td><td class="n">16,8%</td></tr>
+  <tr><td><b>Investidores SCP</b></td><td>7 unidades com desconto</td><td>Gallery</td><td class="n">R$ 5,1 mi</td><td class="n">—</td><td class="n">7 unidades</td><td class="n">—</td></tr>
+  <tr><td><b>Sócio Beta</b></td><td>30% do resultado</td><td>Exemplo A</td><td class="n">R$ 2,4 mi</td><td class="n">R$ 0</td><td class="n">R$ 3,1 mi</td><td class="n">21,5%</td></tr></tbody></table></div><p class="nota">Valores fictícios. Cada linha abre o extrato do investidor: aportes, devoluções, juros e o relatório para enviar a ele.</p>`;
+}
+function montaRel() {
+  $('vRel').innerHTML = `<div class="cab"><div><small>Gerados sob demanda</small><h1>Relatórios</h1></div></div>
+  <div class="g3">${[['Resumo gerencial do projeto', 'Indicadores, vendas, recebimentos, obra, dívida e resultado atualizado × aprovado. PDF para sócios.'], ['Extrato do investidor', 'Aportes, juros, amortizações e saldo de um investidor, em um ou vários projetos.'], ['Carteira consolidada', 'Todos os projetos: VGV, vendas, caixa, dívida e exposição projetada.'], ['Recebíveis e inadimplência', 'Carteira a receber por mês, por unidade e parcelas em atraso.'], ['Orçado × realizado', 'Por grupo e item, com os desvios. Excel para o financeiro.'], ['Medições de obra', 'Avanço físico por serviço, curva S e valores medidos × pagos.']].map(r => `<div class="card"><h2>${r[0]}</h2><p class="nota">${r[1]}</p><button class="mini" onclick="alert('Na prévia o relatório não é gerado')">Gerar</button></div>`).join('')}</div>`;
+}
+
+montaEsp(); montaReceb(); montaFin(); montaObra(); montaReal(); montaOrc(); montaCen(); montaCont(); montaInv(); montaRel();
+
+</script></body></html>
